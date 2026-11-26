@@ -1,0 +1,17 @@
+name: Build (noksu)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-kernel.yml
+    with:
+      build_args: noksu
+      artifact: OP9R-noksu

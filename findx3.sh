@@ -10,7 +10,7 @@ KERNEL_DEFCONFIG="${KERNEL_DEFCONFIG:-vendor/kona-perf_defconfig}"
 CLANG_DIR="${CLANG_DIR:-$MAIN_DIR/clang-10}"
 CROSS_COMPILE="${CROSS_COMPILE:-aarch64-linux-gnu-}"
 JOBS="${JOBS:-$(nproc --all)}"
-RESUKISU_SETUP_URL="${RESUKISU_SETUP_URL:-https://raw.githubusercontent.com/ReSukiSU/ReSukiSU/main/kernel/setup.sh}"
+RESUKISU_SETUP_URL="${RESUKISU_SETUP_URL:-https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh}"
 
 BLUE='\033[0;34m'
 NOCOL='\033[0m'
