@@ -266,7 +266,8 @@ echo -e "***********************************************$NOCOL"
 make "$KERNEL_DEFCONFIG" O=out CC="$CC" HOSTCC="$HOSTCC" HOSTCXX="$HOSTCXX"
 
 if (( BAKASU_ENABLED )); then
-	./scripts/config --file out/.config --enable KSU --enable KSU_MANUAL_HOOK
+	./scripts/config --file out/.config --enable KSU --enable KSU_MANUAL_HOOK \
+		--disable KSU_TRACEPOINT_HOOK
 	if (( SUSFS_ENABLED )); then
 		echo -e "${YELLOW}[+] Включение параметров SUSFS в .config...${NOCOL}"
 		./scripts/config --file out/.config \
