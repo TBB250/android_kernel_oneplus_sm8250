@@ -1,0 +1,17 @@
+name: Build (bakasu + susfs + bonus-uv)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-kernel.yml
+    with:
+      build_args: bakasu susfs bonus-uv
+      artifact: OP9R-bakasu-susfs-bonus-uv

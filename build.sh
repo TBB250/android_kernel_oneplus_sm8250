@@ -20,6 +20,9 @@ NOCOL='\033[0m'
 BAKASU_ENABLED=""
 BAKASU_REF=""
 SUSFS_ENABLED=""
+BONUS_ENABLED="${BONUS:-}"
+BONUS_UV="${BONUS_UV:-}"
+BONUS_PATCHES=()
 BAKASU_BACKUP_DIR=""
 BAKASU_LINK_STATE="absent"
 BAKASU_LINK_TARGET=""
@@ -27,19 +30,28 @@ PACKAGE_DIR=""
 
 usage() {
 	cat <<EOF
-Usage: $0 [noksu | bakasu [commit|tag] [susfs]]
+Usage: $0 [noksu | bakasu [commit|tag]] [susfs|nosusfs] [bonus|bonus-uv]
 
 Build the OnePlus 9R (lemonades) kernel and create an AnyKernel package.
 If run without arguments, the script will interactively ask for options.
 
   noksu                       Build the kernel without BakaSU.
   bakasu [commit|tag]         Integrate BakaSU via prepare.sh (default: pinned ref).
-  susfs                       Enable SUSFS options (can be passed after bakasu).
+  susfs | nosusfs            Force SUSFS support on/off (bakasu only).
+  bonus                       Add the experimental tweaks from BONUSCONFIG.md
+                              (schedutil/uclamp/zram profile + GPU overclock).
+  bonus-uv                    Same as bonus, plus the GPU undervolt step.
   -h, --help                  Show this help.
+
+Examples:
+  ./build.sh bakasu susfs bonus
+  ./build.sh bakasu bonus-uv
+  ./build.sh noksu bonus
 
 Environment overrides:
   KERNEL_DEFCONFIG, CLANG_DIR, CROSS_COMPILE, JOBS, BAKASU_REF,
-  BAKASU_REPO, BAKASU_PATCHES (1/0), CCACHE_DIR, CCACHE_MAXSIZE
+  BAKASU_REPO, BAKASU_PATCHES (1/0), BONUS (1/0), BONUS_UV (1/0),
+  CCACHE_DIR, CCACHE_MAXSIZE
 EOF
 }
 
@@ -48,9 +60,39 @@ die() {
 	exit 1
 }
 
+revert_bonus_patches() {
+	local i
+
+	# Revert in reverse order; ignore failures so the rest of the cleanup
+	# (and the build result) is not lost.
+	for ((i = ${#BONUS_PATCHES[@]} - 1; i >= 0; i--)); do
+		git apply -R --whitespace=nowarn "${BONUS_PATCHES[i]}" ||
+			echo -e "${YELLOW}[!] failed to revert ${BONUS_PATCHES[i]}${NOCOL}" >&2
+	done
+	BONUS_PATCHES=()
+}
+
+apply_bonus_patches() {
+	local patch_file
+
+	for patch_file in patches/bonus/*.patch; do
+		[[ -f "$patch_file" ]] || continue
+		git apply --check "$patch_file" ||
+			die "bonus patch does not apply: $patch_file"
+		git apply --whitespace=nowarn "$patch_file"
+		BONUS_PATCHES+=("$patch_file")
+		echo -e "${GREEN}[+] Applied $(basename "$patch_file")${NOCOL}"
+	done
+
+	(( ${#BONUS_PATCHES[@]} > 0 )) ||
+		die "no bonus patches found in patches/bonus"
+}
+
 cleanup_bakasu() {
 	local rc=$?
 	set +e
+
+	revert_bonus_patches
 
 	if [[ -n "$BAKASU_BACKUP_DIR" ]]; then
 		cp -f -- "$BAKASU_BACKUP_DIR/Makefile" drivers/Makefile
@@ -86,39 +128,53 @@ trap cleanup_bakasu EXIT
 
 # Разбор аргументов командной строки (если переданы)
 if [[ $# -gt 0 ]]; then
-	case "$1" in
-		-h|--help)
-			usage
-			exit 0
-			;;
-		noksu)
-			BAKASU_ENABLED=0
-			SUSFS_ENABLED=0
-			;;
-		bakasu|ksu|resukisu)
-			BAKASU_ENABLED=1
-			shift
-			while [[ $# -gt 0 ]]; do
-				case "$1" in
-					susfs)
-						SUSFS_ENABLED=1
-						;;
-					nosusfs)
-						SUSFS_ENABLED=0
-						;;
-					*)
-						BAKASU_REF="$1"
-						;;
-				esac
-				shift
-			done
-			[[ -z "$SUSFS_ENABLED" ]] && SUSFS_ENABLED=0
-			;;
-		*)
-			usage >&2
-			exit 2
-			;;
-	esac
+	while [[ $# -gt 0 ]]; do
+		case "$1" in
+			-h|--help)
+				usage
+				exit 0
+				;;
+			noksu)
+				BAKASU_ENABLED=0
+				SUSFS_ENABLED=0
+				;;
+			bakasu|ksu|resukisu)
+				BAKASU_ENABLED=1
+				;;
+			susfs)
+				SUSFS_ENABLED=1
+				;;
+			nosusfs)
+				SUSFS_ENABLED=0
+				;;
+			bonus)
+				BONUS_ENABLED=1
+				;;
+			bonus-uv)
+				BONUS_ENABLED=1
+				BONUS_UV=1
+				;;
+			*)
+				if [[ "$BAKASU_ENABLED" == "1" && -z "$BAKASU_REF" ]]; then
+					BAKASU_REF="$1"
+				else
+					usage >&2
+					exit 2
+				fi
+				;;
+		esac
+		shift
+	done
+
+	[[ -z "$BAKASU_ENABLED" ]] && { usage >&2; exit 2; }
+	if [[ "$BAKASU_ENABLED" == "1" && -z "$SUSFS_ENABLED" ]]; then
+		SUSFS_ENABLED=0
+	fi
+fi
+
+# bonus-uv implies bonus; a plain BONUS=1 env switch is also accepted
+if [[ "$BONUS_UV" == "1" ]]; then
+	BONUS_ENABLED=1
 fi
 
 # Интерактивный опрос, если параметры не заданы при запуске
@@ -142,17 +198,31 @@ if [[ -z "$BAKASU_ENABLED" ]]; then
 		BAKASU_ENABLED=0
 		SUSFS_ENABLED=0
 	fi
+
+	read -rp "Включить экспериментальные твики (bonus: GPU OC + профиль)? [y/N]: " ans_bonus
+	if [[ "${ans_bonus,,}" =~ ^(y|yes|д|да)$ ]]; then
+		BONUS_ENABLED=1
+		read -rp "Включить также GPU undervolt (bonus-uv)? [y/N]: " ans_uv
+		if [[ "${ans_uv,,}" =~ ^(y|yes|д|да)$ ]]; then
+			BONUS_UV=1
+		fi
+	fi
 fi
 
 # Формирование имени сборки (FLAVOR)
 if (( BAKASU_ENABLED )); then
-	if (( SUSFS_ENABLED )); then
-		BUILD_FLAVOR="BAKASU-SUSFS"
-	else
-		BUILD_FLAVOR="BAKASU"
-	fi
+	BUILD_FLAVOR="BAKASU"
 else
 	BUILD_FLAVOR="NOKSU"
+fi
+if (( SUSFS_ENABLED )); then
+	BUILD_FLAVOR+="-SUSFS"
+fi
+if (( BONUS_ENABLED )); then
+	BUILD_FLAVOR+="-BONUS"
+fi
+if (( BONUS_UV )); then
+	BUILD_FLAVOR+="-UV"
 fi
 
 # Скачивание Clang-10 при необходимости
@@ -258,6 +328,11 @@ else
 	./prepare.sh noksu
 fi
 
+if (( BONUS_ENABLED )); then
+	echo -e "${GREEN}**** Bonus tweaks (patches/bonus) ****${NOCOL}"
+	apply_bonus_patches
+fi
+
 echo -e "$BLUE***********************************************"
 echo "    BUILDING ONEPLUS 9R KERNEL ($BUILD_FLAVOR)"
 echo "    DEFCONFIG: $KERNEL_DEFCONFIG"
@@ -290,6 +365,17 @@ else
 	# "noksu" flavor would still enable KSU (and fail on the default
 	# TRACEPOINT hook choice, which is unsupported on 4.19).
 	./scripts/config --file out/.config --disable KSU
+fi
+
+if (( BONUS_ENABLED )); then
+	echo -e "${YELLOW}[+] Наложение профиля kona-perf-bonus.config...${NOCOL}"
+	./scripts/kconfig/merge_config.sh -m -O out out/.config \
+		arch/arm64/configs/vendor/kona-perf-bonus.config >/dev/null
+	if (( BONUS_UV )); then
+		echo -e "${YELLOW}[+] Включение GPU undervolt (bonus-uv)...${NOCOL}"
+		./scripts/kconfig/merge_config.sh -m -O out out/.config \
+			arch/arm64/configs/vendor/kona-perf-bonus-uv.config >/dev/null
+	fi
 fi
 
 make olddefconfig O=out CC="$CC" HOSTCC="$HOSTCC" HOSTCXX="$HOSTCXX"

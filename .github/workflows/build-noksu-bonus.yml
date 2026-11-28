@@ -1,0 +1,17 @@
+name: Build (noksu + bonus)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-kernel.yml
+    with:
+      build_args: noksu bonus
+      artifact: OP9R-noksu-bonus

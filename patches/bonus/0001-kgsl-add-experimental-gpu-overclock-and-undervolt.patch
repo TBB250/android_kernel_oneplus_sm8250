@@ -1,0 +1,162 @@
+diff --git a/drivers/gpu/msm/Kconfig b/drivers/gpu/msm/Kconfig
+index b0e45d5ff58c..11fb9d1c35d8 100644
+--- a/drivers/gpu/msm/Kconfig
++++ b/drivers/gpu/msm/Kconfig
+@@ -26,3 +26,50 @@ config QCOM_ADRENO_DEFAULT_GOVERNOR
+ config QCOM_KGSL_IOMMU
+ 	bool
+ 	default y if QCOM_KGSL && (MSM_IOMMU || ARM_SMMU)
++
++config KGSL_GPU_OC
++	bool "Adreno GPU overclocking level (experimental)"
++	depends on QCOM_KGSL
++	help
++	  Add an extra top GPU power level at CONFIG_KGSL_GPU_OC_FREQ if the
++	  OPP table supplied by the firmware/devicetree contains that
++	  frequency. The level is only added when it is really available, so
++	  devices whose firmware does not describe it keep the stock table.
++
++	  The overclocked level is exposed through the standard kgsl sysfs
++	  knobs (gpu_available_frequencies, max_gpuclk, max_pwrlevel), which
++	  means userspace can always fall back to the stock maximum without
++	  rebooting. Overclocking raises power draw and heat; use it at your
++	  own risk.
++
++config KGSL_GPU_OC_FREQ
++	int "Adreno GPU overclock frequency (Hz)"
++	depends on KGSL_GPU_OC
++	default 670000000
++	range 100000000 1200000000
++	help
++	  Frequency of the extra top power level. The default matches the
++	  highest GPU OPP found on kona v2 hardware (Adreno 650).
++
++config KGSL_GPU_UV
++	bool "Adreno GPU undervolting (experimental)"
++	depends on QCOM_KGSL
++	help
++	  Move every GPU OPP down by CONFIG_KGSL_GPU_UV_STEPS entries in the
++	  standard RPMh regulator level table while the GMU voltage table is
++	  built. This lowers the GPU rail voltage at every frequency without
++	  changing clocks. Too aggressive a value causes GPU hangs or data
++	  corruption; start with one step and validate with a stress test.
++
++config KGSL_GPU_UV_STEPS
++	int "Adreno GPU undervolt steps"
++	depends on KGSL_GPU_UV
++	default 1
++	range 1 6
++	help
++	  Number of RPMh regulator corner levels to drop. One step turns, for
++	  example, the NOM level used at 587 MHz into SVS_L2. The voltage is
++	  never lowered below RPMH_REGULATOR_LEVEL_MIN_SVS.
++
++	  The GPU undervolt is applied at GMU initialization, i.e. on boot.
++	  Revert to the stock build if the device becomes unstable.
+diff --git a/drivers/gpu/msm/kgsl_gmu.c b/drivers/gpu/msm/kgsl_gmu.c
+index a9fe84909352..d596081518f1 100644
+--- a/drivers/gpu/msm/kgsl_gmu.c
++++ b/drivers/gpu/msm/kgsl_gmu.c
+@@ -700,6 +700,47 @@ static int rpmh_gmu_arc_votes_init(struct gmu_device *gmu,
+ 						sec_rail, gmu_cx_vlvl, 2);
+ }
+ 
++/*
++ * kgsl_gpu_uv_apply() - move an RPMh regulator level down by N corner steps
++ * @level: OPP voltage value, which for the GPU is an RPMh ARC level
++ *
++ * Returns the adjusted level, never below RPMH_REGULATOR_LEVEL_MIN_SVS.
++ * Values that are not in the standard table are returned unchanged.
++ */
++#ifdef CONFIG_KGSL_GPU_UV
++static u16 kgsl_gpu_uv_apply(u16 level)
++{
++	static const u16 levels[] = {
++		RPMH_REGULATOR_LEVEL_RETENTION,
++		RPMH_REGULATOR_LEVEL_MIN_SVS,
++		RPMH_REGULATOR_LEVEL_LOW_SVS,
++		RPMH_REGULATOR_LEVEL_LOW_SVS_L1,
++		RPMH_REGULATOR_LEVEL_LOW_SVS_L2,
++		RPMH_REGULATOR_LEVEL_SVS,
++		RPMH_REGULATOR_LEVEL_SVS_L0,
++		RPMH_REGULATOR_LEVEL_SVS_L1,
++		RPMH_REGULATOR_LEVEL_SVS_L2,
++		RPMH_REGULATOR_LEVEL_NOM,
++		RPMH_REGULATOR_LEVEL_NOM_L1,
++		RPMH_REGULATOR_LEVEL_NOM_L2,
++		RPMH_REGULATOR_LEVEL_TURBO,
++		RPMH_REGULATOR_LEVEL_TURBO_L1,
++	};
++	int i;
++
++	for (i = 0; i < ARRAY_SIZE(levels); i++) {
++		if (levels[i] != level)
++			continue;
++		i -= CONFIG_KGSL_GPU_UV_STEPS;
++		if (i < 1)
++			i = 1;
++		return levels[i];
++	}
++
++	return level;
++}
++#endif
++
+ /*
+  * rpmh_arc_votes_init() - initialized GX RPMh votes needed for rails
+  * voltage scaling by GMU.
+@@ -752,7 +793,11 @@ static int rpmh_arc_votes_init(struct kgsl_device *device,
+ 			return PTR_ERR(opp);
+ 		}
+ 
++#ifdef CONFIG_KGSL_GPU_UV
++		vlvl_tbl[i] = kgsl_gpu_uv_apply(dev_pm_opp_get_voltage(opp));
++#else
+ 		vlvl_tbl[i] = dev_pm_opp_get_voltage(opp);
++#endif
+ 		dev_pm_opp_put(opp);
+ 	}
+ 
+diff --git a/drivers/gpu/msm/kgsl_pwrctrl.c b/drivers/gpu/msm/kgsl_pwrctrl.c
+index 9a6b61491361..e14786dade4b 100644
+--- a/drivers/gpu/msm/kgsl_pwrctrl.c
++++ b/drivers/gpu/msm/kgsl_pwrctrl.c
+@@ -2312,6 +2312,38 @@ int kgsl_pwrctrl_init(struct kgsl_device *device)
+ 		goto error_cleanup_clks;
+ 	}
+ 
++#ifdef CONFIG_KGSL_GPU_OC
++	/*
++	 * Optional experimental overclock level: only insert it when the GPU
++	 * OPP table really contains the requested frequency, otherwise the GMU
++	 * would not have a voltage level for it. The new level reuses the bus
++	 * and ACD settings of the previous top level.
++	 */
++	if (pwr->num_pwrlevels < KGSL_MAX_PWRLEVELS &&
++			pwr->pwrlevels[0].gpu_freq < CONFIG_KGSL_GPU_OC_FREQ) {
++		struct dev_pm_opp *oc_opp;
++
++		oc_opp = dev_pm_opp_find_freq_exact(&pdev->dev,
++				CONFIG_KGSL_GPU_OC_FREQ, true);
++		if (IS_ERR(oc_opp)) {
++			dev_warn(device->dev,
++				"GPU OC: %u Hz is not in the OPP table, keeping the stock levels\n",
++				CONFIG_KGSL_GPU_OC_FREQ);
++		} else {
++			dev_pm_opp_put(oc_opp);
++			for (i = pwr->num_pwrlevels; i > 0; i--)
++				pwr->pwrlevels[i] = pwr->pwrlevels[i - 1];
++			pwr->pwrlevels[0].gpu_freq = CONFIG_KGSL_GPU_OC_FREQ;
++			pwr->num_pwrlevels++;
++			pwr->active_pwrlevel++;
++			pwr->default_pwrlevel++;
++			dev_info(device->dev,
++				"GPU OC: added %u Hz as the top power level\n",
++				CONFIG_KGSL_GPU_OC_FREQ);
++		}
++	}
++#endif
++
+ 	/* Initialize the user and thermal clock constraints */
+ 
+ 	pwr->max_pwrlevel = 0;

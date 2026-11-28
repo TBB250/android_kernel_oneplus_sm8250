@@ -24,6 +24,10 @@ The tree can be built as a plain kernel, with [BakaSU](https://github.com/Baka-S
 * **`CAP_CHECKPOINT_RESTORE` backport** so Android's freezer/checkpoint code
   keeps working on 4.19.
 * **AnyKernel3** package output, ready to flash from a recovery/kernel manager.
+* **Optional `bonus` / `bonus-uv` flavours** with a balanced scheduler/zram
+  profile, an experimental GPU overclock level and optional GPU undervolt,
+  all controlled at runtime through SmartPack Kernel Manager (`sysfs`).
+  See [`BONUSCONFIG.md`](BONUSCONFIG.md).
 * Reproducible build scripts and GitHub Actions workflows.
 
 ## Requirements
@@ -137,7 +141,7 @@ a custom recovery (sideload/install), KernelSU/`AnyKernel` flasher app, or
 
 ## GitHub Actions
 
-Three workflows build every flavor and upload the AnyKernel zip as a build
+Several workflows build every flavor and upload the AnyKernel zip as a build
 artifact:
 
 | Workflow | Flavor | Trigger |
@@ -145,6 +149,10 @@ artifact:
 | `.github/workflows/build-noksu.yml` | `noksu` | manual / `v*` tag |
 | `.github/workflows/build-bakasu.yml` | `bakasu` | manual / `v*` tag |
 | `.github/workflows/build-bakasu-susfs.yml` | `bakasu susfs` | manual / `v*` tag |
+| `.github/workflows/build-noksu-bonus.yml` | `noksu bonus` | manual / `v*` tag |
+| `.github/workflows/build-bakasu-bonus.yml` | `bakasu bonus` | manual / `v*` tag |
+| `.github/workflows/build-bakasu-susfs-bonus.yml` | `bakasu susfs bonus` | manual / `v*` tag |
+| `.github/workflows/build-bakasu-susfs-bonus-uv.yml` | `bakasu susfs bonus-uv` | manual / `v*` tag |
 
 All of them call the reusable `.github/workflows/build-kernel.yml`. The
 toolchain and ccache are cached between runs. Download the `OP9R-…-<flavor>`
@@ -163,20 +171,23 @@ The script clones `susfs4ksu` into `susfs4ksu/` on first use (git-ignored),
 copies the canonical sources, re-applies the parts of the upstream patch that
 are applied automatically, and leaves the rest of the hooks for manual review.
 See [`susfs5.10-4.19fork.md`](susfs5.10-4.19fork.md) for the full porting
-notes (in Russian).
+notes.
 
 ## Repository layout
 
 ```
 arch/arm64/configs/vendor/kona-perf_defconfig   kernel configuration
+arch/arm64/configs/vendor/kona-perf-bonus*.config  bonus flavour fragments
 build.sh                                        build + AnyKernel packaging
 prepare.sh                                      BakaSU/KernelSU integration
 update-susfs.sh                                 SUSFS update helper
 patches/bakasu/                                 local BakaSU patch set
+patches/bonus/                                  GPU overclock/undervolt patch
 anykernel/                                      AnyKernel3 template
 fs/susfs.c, include/linux/susfs*.h              SUSFS v2.4.0 core
 include/uapi/linux/close_range.h, fs/file.c     close_range(2) backport
 collect_*.sh                                    on-device diagnostic helpers
+BONUSCONFIG.md                                  bonus flavour documentation
 susfs5.10-4.19fork.md                           SUSFS port documentation (RU)
 ```
 
