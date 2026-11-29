@@ -39,7 +39,7 @@ If run without arguments, the script will interactively ask for options.
   bakasu [commit|tag]         Integrate BakaSU via prepare.sh (default: pinned ref).
   susfs | nosusfs            Force SUSFS support on/off (bakasu only).
   bonus                       Add the experimental tweaks from BONUSCONFIG.md
-                              (schedutil/uclamp/zram profile + GPU overclock).
+                              (schedutil/zram profile + GPU overclock).
   bonus-uv                    Same as bonus, plus the GPU undervolt step.
   -h, --help                  Show this help.
 
@@ -370,11 +370,13 @@ fi
 if (( BONUS_ENABLED )); then
 	echo -e "${YELLOW}[+] Наложение профиля kona-perf-bonus.config...${NOCOL}"
 	./scripts/kconfig/merge_config.sh -m -O out out/.config \
-		arch/arm64/configs/vendor/kona-perf-bonus.config >/dev/null
+		arch/arm64/configs/vendor/kona-perf-bonus.config >/dev/null ||
+		die "failed to merge kona-perf-bonus.config"
 	if (( BONUS_UV )); then
 		echo -e "${YELLOW}[+] Включение GPU undervolt (bonus-uv)...${NOCOL}"
 		./scripts/kconfig/merge_config.sh -m -O out out/.config \
-			arch/arm64/configs/vendor/kona-perf-bonus-uv.config >/dev/null
+			arch/arm64/configs/vendor/kona-perf-bonus-uv.config >/dev/null ||
+			die "failed to merge kona-perf-bonus-uv.config"
 	fi
 fi
 

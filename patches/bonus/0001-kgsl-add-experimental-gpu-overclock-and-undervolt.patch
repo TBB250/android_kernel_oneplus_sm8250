@@ -53,6 +53,95 @@ index b0e45d5ff58c..11fb9d1c35d8 100644
 +
 +	  The GPU undervolt is applied at GMU initialization, i.e. on boot.
 +	  Revert to the stock build if the device becomes unstable.
+diff --git a/drivers/gpu/msm/adreno.c b/drivers/gpu/msm/adreno.c
+index bde230310e4a..2b4f34ae7959 100644
+--- a/drivers/gpu/msm/adreno.c
++++ b/drivers/gpu/msm/adreno.c
+@@ -1080,6 +1080,66 @@ static void adreno_of_get_initial_pwrlevel(struct adreno_device *adreno_dev,
+ 	pwr->default_pwrlevel = init_level;
+ }
+ 
++#ifdef CONFIG_KGSL_GPU_OC
++/*
++ * adreno_of_add_oc_pwrlevel() - add the optional overclock power level
++ * @adreno_dev: the adreno device
++ *
++ * Insert CONFIG_KGSL_GPU_OC_FREQ as a new top power level when the GPU OPP
++ * table supplied by the firmware contains it and the DT does not already
++ * describe it for the current speed bin. The new level reuses the bus, ACD
++ * and clock settings of the previous top level.
++ *
++ * The level must be added here, before gmu_core_probe() caches
++ * pwr->num_pwrlevels and pwr->pwrlevels[] in the GMU frequency/vote tables;
++ * adding it later would desynchronize the GMU power-level indices.
++ */
++static void adreno_of_add_oc_pwrlevel(struct adreno_device *adreno_dev)
++{
++	struct kgsl_device *device = KGSL_DEVICE(adreno_dev);
++	struct kgsl_pwrctrl *pwr = &device->pwrctrl;
++	struct dev_pm_opp *opp;
++	int i;
++
++	/* The DT already provides this level (or a faster one). */
++	if (pwr->pwrlevels[0].gpu_freq >= CONFIG_KGSL_GPU_OC_FREQ)
++		return;
++
++	if (pwr->num_pwrlevels >= KGSL_MAX_PWRLEVELS) {
++		dev_warn(device->dev,
++			"GPU OC: no free power level slot, keeping the stock levels\n");
++		return;
++	}
++
++	/* The GMU needs a matching OPP to vote for the rail voltage. */
++	opp = dev_pm_opp_find_freq_exact(device->dev,
++			CONFIG_KGSL_GPU_OC_FREQ, true);
++	if (IS_ERR(opp)) {
++		dev_warn(device->dev,
++			"GPU OC: %u Hz is not in the OPP table, keeping the stock levels\n",
++			CONFIG_KGSL_GPU_OC_FREQ);
++		return;
++	}
++	dev_pm_opp_put(opp);
++
++	for (i = pwr->num_pwrlevels; i > 0; i--)
++		pwr->pwrlevels[i] = pwr->pwrlevels[i - 1];
++	pwr->pwrlevels[0].gpu_freq = CONFIG_KGSL_GPU_OC_FREQ;
++	pwr->num_pwrlevels++;
++
++	/* Keep the same level selected as before the insertion. */
++	pwr->active_pwrlevel++;
++	pwr->default_pwrlevel++;
++
++	dev_info(device->dev, "GPU OC: added %u Hz as the top power level\n",
++		CONFIG_KGSL_GPU_OC_FREQ);
++}
++#else
++static void adreno_of_add_oc_pwrlevel(struct adreno_device *adreno_dev)
++{
++}
++#endif
++
+ static void adreno_of_get_limits(struct adreno_device *adreno_dev,
+ 		struct device_node *node)
+ {
+@@ -1119,6 +1179,8 @@ static int adreno_of_get_legacy_pwrlevels(struct adreno_device *adreno_dev,
+ 
+ 	adreno_of_get_initial_pwrlevel(adreno_dev, parent);
+ 
++	adreno_of_add_oc_pwrlevel(adreno_dev);
++
+ 	adreno_of_get_limits(adreno_dev, parent);
+ 
+ 	adreno_of_get_bimc_iface_clk(adreno_dev, parent);
+@@ -1150,6 +1212,8 @@ static int adreno_of_get_pwrlevels(struct adreno_device *adreno_dev,
+ 
+ 			adreno_of_get_initial_pwrlevel(adreno_dev, child);
+ 
++			adreno_of_add_oc_pwrlevel(adreno_dev);
++
+ 			adreno_of_get_bimc_iface_clk(adreno_dev, child);
+ 
+ 			/*
 diff --git a/drivers/gpu/msm/kgsl_gmu.c b/drivers/gpu/msm/kgsl_gmu.c
 index a9fe84909352..d596081518f1 100644
 --- a/drivers/gpu/msm/kgsl_gmu.c
@@ -117,46 +206,3 @@ index a9fe84909352..d596081518f1 100644
  		dev_pm_opp_put(opp);
  	}
  
-diff --git a/drivers/gpu/msm/kgsl_pwrctrl.c b/drivers/gpu/msm/kgsl_pwrctrl.c
-index 9a6b61491361..e14786dade4b 100644
---- a/drivers/gpu/msm/kgsl_pwrctrl.c
-+++ b/drivers/gpu/msm/kgsl_pwrctrl.c
-@@ -2312,6 +2312,38 @@ int kgsl_pwrctrl_init(struct kgsl_device *device)
- 		goto error_cleanup_clks;
- 	}
- 
-+#ifdef CONFIG_KGSL_GPU_OC
-+	/*
-+	 * Optional experimental overclock level: only insert it when the GPU
-+	 * OPP table really contains the requested frequency, otherwise the GMU
-+	 * would not have a voltage level for it. The new level reuses the bus
-+	 * and ACD settings of the previous top level.
-+	 */
-+	if (pwr->num_pwrlevels < KGSL_MAX_PWRLEVELS &&
-+			pwr->pwrlevels[0].gpu_freq < CONFIG_KGSL_GPU_OC_FREQ) {
-+		struct dev_pm_opp *oc_opp;
-+
-+		oc_opp = dev_pm_opp_find_freq_exact(&pdev->dev,
-+				CONFIG_KGSL_GPU_OC_FREQ, true);
-+		if (IS_ERR(oc_opp)) {
-+			dev_warn(device->dev,
-+				"GPU OC: %u Hz is not in the OPP table, keeping the stock levels\n",
-+				CONFIG_KGSL_GPU_OC_FREQ);
-+		} else {
-+			dev_pm_opp_put(oc_opp);
-+			for (i = pwr->num_pwrlevels; i > 0; i--)
-+				pwr->pwrlevels[i] = pwr->pwrlevels[i - 1];
-+			pwr->pwrlevels[0].gpu_freq = CONFIG_KGSL_GPU_OC_FREQ;
-+			pwr->num_pwrlevels++;
-+			pwr->active_pwrlevel++;
-+			pwr->default_pwrlevel++;
-+			dev_info(device->dev,
-+				"GPU OC: added %u Hz as the top power level\n",
-+				CONFIG_KGSL_GPU_OC_FREQ);
-+		}
-+	}
-+#endif
-+
- 	/* Initialize the user and thermal clock constraints */
- 
- 	pwr->max_pwrlevel = 0;

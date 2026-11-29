@@ -46,13 +46,17 @@ GitHub Actions has matching workflows:
 | Option | Value | Why |
 |---|---|---|
 | `CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL` | `y` | Balanced default governor instead of `performance`; every other governor stays available and can be changed at runtime |
-| `CONFIG_UCLAMP_TASK`, `CONFIG_UCLAMP_TASK_GROUP` | `y` | Utilization clamping hints for schedutil (`uclamp`-aware userspace) |
 | `CONFIG_WQ_POWER_EFFICIENT_DEFAULT` | `y` | Unbound workqueues use power-efficient mode by default |
-| `CONFIG_ZRAM_WRITEBACK` | `y` | Lets zram write cold/incompressible pages to a backing device |
 | `CONFIG_ZRAM_MEMORY_TRACKING` | `y` | Per-block accounting through debugfs |
 | `CONFIG_NET_SCH_CAKE` | `y` | CAKE qdisc for tethering and bufferbloat control |
 | `CONFIG_KGSL_GPU_OC` | `y` | Adds the extra GPU power level (see below) |
 | `CONFIG_KGSL_GPU_OC_FREQ` | `670000000` | Frequency of that level (the highest GPU OPP on kona v2) |
+
+`CONFIG_UCLAMP_TASK` is deliberately **not** enabled: this vendor tree uses
+`schedtune` (`CONFIG_SCHED_TUNE`), which depends on `!UCLAMP_TASK` and provides
+the boost interface used by OPLUS WALT. Enabling uclamp would disable
+schedtune and break the scheduler build. Use the schedtune/`stune` controls
+that the ROM already exposes if you need per-task boosts.
 
 `bonus-uv` additionally enables:
 
@@ -182,10 +186,11 @@ cat /sys/block/zram0/comp_algorithm
 echo lz4 > /sys/block/zram0/comp_algorithm
 ```
 
-With `CONFIG_ZRAM_WRITEBACK` a backing device can be attached to zram through
-`/sys/block/zram0/backing_dev` (set it before the first swapon). The vendor
-init scripts normally set zram up during boot, so change these settings only
-if you know what your ROM does with `/dev/block/zram0`.
+`CONFIG_ZRAM_WRITEBACK` is intentionally left off: this vendor zram tree
+contains an incomplete half-backport of writeback (duplicate `struct zram`
+fields, missing `blk_idx` in `zram_table_entry`), so enabling it does not
+compile. Use the ROM's own zram setup and only tune the compressor through
+`/sys/block/zram0/comp_algorithm`.
 
 ### Network
 
@@ -219,7 +224,7 @@ phone is used as a hotspot.
 
 ```bash
 git checkout -- drivers/gpu/msm/Kconfig \
-	drivers/gpu/msm/kgsl_pwrctrl.c drivers/gpu/msm/kgsl_gmu.c
+	drivers/gpu/msm/adreno.c drivers/gpu/msm/kgsl_gmu.c
 ```
 
 Check `git status` before building again.

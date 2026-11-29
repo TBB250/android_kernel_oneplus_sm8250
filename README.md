@@ -72,6 +72,12 @@ Non-interactive examples:
 # A specific BakaSU commit/tag/branch
 BAKASU_REF=main ./build.sh bakasu susfs
 
+# Experimental tweaks (GPU OC level, schedutil/zram profile)
+./build.sh bakasu susfs bonus
+
+# Same, plus GPU undervolting
+./build.sh bakasu susfs bonus-uv
+
 # Faster rebuilds
 JOBS=$(nproc) ./build.sh bakasu susfs
 ```
@@ -82,9 +88,11 @@ The result is written to the repository root:
 OP9R-4.19.325-<FLAVOR>-<YYYYMMDD-HHMMSS>.zip
 ```
 
-`<FLAVOR>` is `NOKSU`, `BAKASU` or `BAKASU-SUSFS`. The archive is an
-AnyKernel3 package containing the kernel `Image`; the device's own DTB/DTBO
-are preserved on purpose.
+`<FLAVOR>` is `NOKSU`, `BAKASU` or `BAKASU-SUSFS`, with optional `-BONUS`
+and `-BONUS-UV` suffixes for the experimental profile described in
+[`BONUSCONFIG.md`](BONUSCONFIG.md). The archive is an AnyKernel3 package
+containing the kernel `Image`; the device's own DTB/DTBO are preserved on
+purpose.
 
 Useful environment variables:
 
@@ -99,6 +107,8 @@ Useful environment variables:
 | `BAKASU_REF` | pinned commit | BakaSU revision |
 | `BAKASU_REPO` | `https://github.com/Baka-SU/BakaSU` | BakaSU git URL |
 | `BAKASU_PATCHES` | `1` | Apply `patches/bakasu/*.patch` |
+| `BONUS` | unset | Same as the `bonus` argument |
+| `BONUS_UV` | unset | Same as `bonus-uv` (implies `BONUS`) |
 
 ## BakaSU integration (`prepare.sh`)
 
