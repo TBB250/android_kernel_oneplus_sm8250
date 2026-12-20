@@ -1,16 +1,5 @@
-From 98afe57aeea67cdd58fe0e8694356bb875971900 Mon Sep 17 00:00:00 2001
-From: tidish <tidish@debian>
-Date: Sat, 21 Nov 2026 10:26:57 +0500
-Subject: [PATCH 1/2] fix: guard NULL filename in execveat init; quiet
- setresuid log
-
----
- kernel/feature/sucompat.c | 3 +++
- kernel/hook/setuid_hook.c | 2 +-
- 2 files changed, 4 insertions(+), 1 deletion(-)
-
 diff --git a/kernel/feature/sucompat.c b/kernel/feature/sucompat.c
-index dc8cab81..afad7738 100644
+index 8159d66a..16d0df04 100644
 --- a/kernel/feature/sucompat.c
 +++ b/kernel/feature/sucompat.c
 @@ -395,6 +395,9 @@ static inline void ksu_handle_execveat_init(const char **filename_ptr, void *arg
@@ -22,12 +11,12 @@ index dc8cab81..afad7738 100644
 +
      if (current->pid != 1 && is_init(current_cred())) {
          if (unlikely(strcmp(filename, KSUD_PATH) == 0)) {
-             pr_info("hook_manager: escape to root for init executing ksud: %d\n", current->pid);
+             escape_to_root_for_init();
 diff --git a/kernel/hook/setuid_hook.c b/kernel/hook/setuid_hook.c
-index 8277a4bf..8ce90f01 100644
+index a2ff7a9e..7ee34d9f 100644
 --- a/kernel/hook/setuid_hook.c
 +++ b/kernel/hook/setuid_hook.c
-@@ -148,7 +148,7 @@ int ksu_handle_setuid(uid_t new_uid, uid_t old_uid)
+@@ -150,7 +150,7 @@ int ksu_handle_setuid(uid_t new_uid, uid_t old_uid)
      }
  
      if (old_uid != new_uid) {

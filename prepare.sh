@@ -13,7 +13,7 @@
 #
 # Environment:
 #   BAKASU_REPO   git URL                (default: https://github.com/Baka-SU/BakaSU)
-#   BAKASU_REF    commit/tag/branch      (default: pinned known-good commit)
+#   BAKASU_REF    commit/tag/branch      (default: main)
 #   BAKASU_PATCHES  1/0                  (default: 1)
 
 set -euo pipefail
@@ -22,8 +22,8 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 cd "$SCRIPT_DIR"
 
 BAKASU_REPO="${BAKASU_REPO:-https://github.com/Baka-SU/BakaSU}"
-# Commit the local patch set in patches/bakasu/ was generated against.
-BAKASU_DEFAULT_REF="7b65bde0710b5e7c6f755545cb15a4abd417f3a8"
+# Track BakaSU main by default; pass --ref/BAKASU_REF for a pinned commit.
+BAKASU_DEFAULT_REF="main"
 BAKASU_REF="${BAKASU_REF:-$BAKASU_DEFAULT_REF}"
 BAKASU_PATCHES="${BAKASU_PATCHES:-1}"
 PATCH_DIR="$SCRIPT_DIR/patches/bakasu"
@@ -123,8 +123,14 @@ integrate() {
 	git -C KernelSU fetch --tags --prune origin
 
 	local commit
-	commit="$(git -C KernelSU rev-parse --verify "${BAKASU_REF}^{commit}" 2>/dev/null)" ||
-		die "BakaSU ref not found: $BAKASU_REF"
+	# Prefer the freshly fetched remote branch when a branch name was given,
+	# otherwise fall back to tags/commits/local refs.
+	if git -C KernelSU show-ref --verify --quiet "refs/remotes/origin/${BAKASU_REF}"; then
+		commit="$(git -C KernelSU rev-parse --verify "refs/remotes/origin/${BAKASU_REF}^{commit}")"
+	else
+		commit="$(git -C KernelSU rev-parse --verify "${BAKASU_REF}^{commit}" 2>/dev/null)" ||
+			die "BakaSU ref not found: $BAKASU_REF"
+	fi
 	info "checking out $BAKASU_REF ($commit)"
 	git -C KernelSU checkout --detach --force "$commit"
 

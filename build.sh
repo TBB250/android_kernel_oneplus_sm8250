@@ -36,7 +36,7 @@ Build the OnePlus 9R (lemonades) kernel and create an AnyKernel package.
 If run without arguments, the script will interactively ask for options.
 
   noksu                       Build the kernel without BakaSU.
-  bakasu [commit|tag]         Integrate BakaSU via prepare.sh (default: pinned ref).
+  bakasu [commit|tag]         Integrate BakaSU via prepare.sh (default: main).
   susfs | nosusfs            Force SUSFS support on/off (bakasu only).
   bonus                       Add the experimental tweaks from BONUSCONFIG.md
                               (schedutil/zram profile + GPU overclock).
@@ -315,7 +315,7 @@ prepare_bakasu() {
 		prepare_args+=(--no-patches)
 	fi
 
-	echo -e "${GREEN}**** Интеграция BakaSU (ref: ${BAKASU_REF:-pinned}) ****${NOCOL}"
+	echo -e "${GREEN}**** Интеграция BakaSU (ref: ${BAKASU_REF:-main}) ****${NOCOL}"
 	./prepare.sh "${prepare_args[@]}"
 
 	git -C KernelSU rev-parse --verify 'HEAD^{commit}' >/dev/null ||

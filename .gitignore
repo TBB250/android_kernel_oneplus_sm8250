@@ -162,6 +162,8 @@ out/
 /KernelSU/
 /drivers/kernelsu
 /susfs4ksu/
+/Baseband-guard/
+/NoMount/
 
 #
 # The local patch set has to stay tracked even though the generic rules
