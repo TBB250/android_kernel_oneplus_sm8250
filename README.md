@@ -23,6 +23,14 @@ The tree can be built as a plain kernel, with [BakaSU](https://github.com/Baka-S
   `exec`, which breaks the Wi-Fi hotspot.
 * **`CAP_CHECKPOINT_RESTORE` backport** so Android's freezer/checkpoint code
   keeps working on 4.19.
+* **KVM/ARM virtualization** (`CONFIG_KVM=y`, `CONFIG_VIRTUALIZATION=y`) for
+  running virtual machines on the device.
+* **dm-bow** (`CONFIG_DM_BOW=y`) device-mapper target, needed by DSU
+  sideloader.
+* **NoMount** (`CONFIG_NOMOUNT=y`) path redirection/virtual file injection
+  without mounting filesystems.
+* **Baseband-guard** (`CONFIG_BBG=y`, LSM `baseband_guard`) protection against
+  accidental or malicious writes to baseband/boot/recovery partitions.
 * **AnyKernel3** package output, ready to flash from a recovery/kernel manager.
 * **Optional `bonus` / `bonus-uv` flavours** with a balanced scheduler/zram
   profile, an experimental GPU overclock level and optional GPU undervolt,
@@ -104,7 +112,7 @@ Useful environment variables:
 | `JOBS` | `nproc` | Parallel make jobs |
 | `CCACHE_DIR` | `$HOME/.ccache-op9r` | ccache directory |
 | `CCACHE_MAXSIZE` | `25G` | ccache size limit |
-| `BAKASU_REF` | pinned commit | BakaSU revision |
+| `BAKASU_REF` | `main` | BakaSU revision |
 | `BAKASU_REPO` | `https://github.com/Baka-SU/BakaSU` | BakaSU git URL |
 | `BAKASU_PATCHES` | `1` | Apply `patches/bakasu/*.patch` |
 | `BONUS` | unset | Same as the `bonus` argument |
@@ -124,16 +132,14 @@ tree, or removes that wiring again:
 ./prepare.sh cleanup         # remove integration and delete KernelSU/
 ```
 
-The local patch set in `patches/bakasu/` is applied on top of the pinned
-BakaSU commit:
+The local patch set in `patches/bakasu/` is applied on top of the BakaSU
+checkout (default: `main`):
 
 * `0001…` — guard a `NULL` filename in the `execveat` init path and quiet a
   noisy `setresuid` log.
-* `0002…` — sync `KernelSU/kernel/Kconfig` with the susfs4ksu v2.4.0 option
-  set (adds `KSU_SUSFS_PRIORITY_UID_FILTER`).
 
-Pass `--no-patches` if you want a pristine upstream BakaSU tree. If a patch
-no longer applies because upstream changed, update the files in
+Pass `--no-patches` if you want a pristine upstream BakaSU tree. If the patch
+no longer applies because upstream changed, update the file in
 `patches/bakasu/` or build with `--no-patches`.
 
 `build.sh` calls `prepare.sh` automatically, so a plain
@@ -195,10 +201,13 @@ patches/bakasu/                                 local BakaSU patch set
 patches/bonus/                                  GPU overclock/undervolt patch
 anykernel/                                      AnyKernel3 template
 fs/susfs.c, include/linux/susfs*.h              SUSFS v2.4.0 core
+fs/nomount/                                     NoMount kernel module (built-in)
+security/baseband-guard/                        Baseband-guard LSM (built-in)
 include/uapi/linux/close_range.h, fs/file.c     close_range(2) backport
 collect_*.sh                                    on-device diagnostic helpers
 BONUSCONFIG.md                                  bonus flavour documentation
 susfs5.10-4.19fork.md                           SUSFS port documentation (RU)
+susfs5.10-4.19forkrussian.md                    SUSFS port documentation (RU copy)
 ```
 
 ## Credits
@@ -206,6 +215,8 @@ susfs5.10-4.19fork.md                           SUSFS port documentation (RU)
 * Base kernel: [`toraidl/android_kernel_oneplus_sm8250`](https://github.com/toraidl/android_kernel_oneplus_sm8250).
 * Root manager: [BakaSU](https://github.com/Baka-SU/BakaSU) (KernelSU fork).
 * SUSFS: [simonpunk/susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu).
+* NoMount: [maxsteeel/nomount](https://github.com/maxsteeel/nomount).
+* Baseband-guard: [vc-teahouse/Baseband-guard](https://github.com/vc-teahouse/Baseband-guard).
 * AnyKernel3: [osm0sis/AnyKernel3](https://github.com/osm0sis/AnyKernel3).
 * Clang-10 builds: [ZyCromerZ/Clang](https://github.com/ZyCromerZ/Clang).
 * `close_range(2)` and `CAP_CHECKPOINT_RESTORE` backports follow the upstream

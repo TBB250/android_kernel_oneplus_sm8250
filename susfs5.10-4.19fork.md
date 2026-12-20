@@ -1,160 +1,160 @@
 # SUSFS 5.10 (android12) → Linux 4.19 fork
 
-Документ описывает, как в это ядро (OnePlus 9R / SM8250, Linux 4.19.325,
-ColorOS 17 port, BakaSU) перенесён SUSFS из ветки **5.10-android12** репозитория
-`susfs4ksu`, что именно изменено в каждом файле, откуда взята реализация и как
-повторить/обновить перенос.
+This document describes how SUSFS from the **5.10-android12** branch of the
+`susfs4ksu` repository was ported to this kernel (OnePlus 9R / SM8250, Linux 4.19.325,
+ColorOS 17 port, BakaSU), what exactly was modified in each file, where the
+implementation was sourced from, and how to reproduce or update the port.
 
 ---
 
-## 1. Версии и источники
+## 1. Versions and Sources
 
-| Что | Значение |
+| Item | Value |
 |---|---|
-| Источник SUSFS | `susfs4ksu` (gitlab.com/simonpunk/susfs4ksu) |
-| Checkout в дереве | `susfs4ksu/`, `1.4.2-gki-android12-5.10-331-g784ac9e` |
+| SUSFS Source | `susfs4ksu` (://gitlab.com) |
+| Checkout in tree | `susfs4ksu/`, `1.4.2-gki-android12-5.10-331-g784ac9e` |
 | SUSFS | **v2.4.0** (`include/linux/susfs.h`) |
-| Вариант | `NON-GKI` (`SUSFS_VARIANT` в `susfs.h`) |
-| Основной патч | `susfs4ksu/kernel_patches/50_add_susfs_in_gki-android12-5.10.patch` |
-| Готовые файлы | `susfs4ksu/kernel_patches/fs/susfs.c`, `.../include/linux/susfs.h`, `.../include/linux/susfs_def.h` |
-| Референс для 4.19 | `/home/tidish/androidkern/android_kernel_oneplus_sm8250` (LineageOS 4.19, SUSFS **v2.3.0**) |
-| Ядро | Linux 4.19.325, non-GKI, arm64 |
-| Root-менеджер | BakaSU (`KernelSU/`), manual hook |
+| Variant | `NON-GKI` (`SUSFS_VARIANT` in `susfs.h`) |
+| Main patch | `susfs4ksu/kernel_patches/50_add_susfs_in_gki-android12-5.10.patch` |
+| Ready-made files | `susfs4ksu/kernel_patches/fs/susfs.c`, `.../include/linux/susfs.h`, `.../include/linux/susfs_def.h` |
+| Reference for 4.19 | `/home/tidish/androidkern/android_kernel_oneplus_sm8250` (LineageOS 4.19, SUSFS **v2.3.0**) |
+| Kernel | Linux 4.19.325, non-GKI, arm64 |
+| Root manager | BakaSU (`KernelSU/`), manual hook |
 
-Стратегия переноса:
+Porting strategy:
 
-1. Сначала на дерево легли **проверенные на 4.19 core-хуки v2.3.0** из
-   референсного дерева.
-2. Затем поверх положены **файлы ядра v2.4.0** (`fs/susfs.c`,
-   `include/linux/susfs*.h`) и **дельта v2.4.0** (readdir, priority/uid
-   filters и т.д.).
-3. Всё, что в v2.4.0 завязано на GKI/5.10 API, адаптировано под 4.19.
+1. First, **4.19-tested v2.3.0 core hooks** from the reference tree were
+   applied to the source tree.
+2. Next, **v2.4.0 kernel files** (`fs/susfs.c`,
+   `include/linux/susfs*.h`) and the **v2.4.0 delta** (readdir, priority/uid
+   filters, etc.) were layered on top.
+3. Everything in v2.4.0 tied to GKI/5.10 APIs was adapted for 4.19.
 
-Важно: SUSFS-хуки **не добавлялись** в сторону KernelSU/BakaSU — BakaSU уже
-экспортирует нужные `ksu_handle_*`, `ksu_*_enabled`, `susfs_*` символы и
-`my_setprocattr`/`my_write_*`. Ядро только вызывает их.
+Important: SUSFS hooks were **not** added on the KernelSU/BakaSU side — BakaSU
+already exports the required `ksu_handle_*`, `ksu_*_enabled`, `susfs_*` symbols,
+and `my_setprocattr`/`my_write_*`. The kernel only calls them.
 
 ---
 
-## 2. Файлы, скопированные из susfs4ksu без изменений
+## 2. Files Copied from susfs4ksu Without Modifications
 
-| Файл | Примечание |
+| File | Note |
 |---|---|
-| `include/linux/susfs.h` | v2.4.0, байт-в-байт как в патче |
-| `include/linux/susfs_def.h` | v2.4.0 + добавлены `#include <linux/sched.h>` и `<linux/cred.h>` |
-| `fs/susfs.c` | v2.4.0 + адаптация fsnotify (см. §4.1) |
+| `include/linux/susfs.h` | v2.4.0, byte-for-byte as in the patch |
+| `include/linux/susfs_def.h` | v2.4.0 + added `#include <linux/sched.h>` and `<linux/cred.h>` |
+| `fs/susfs.c` | v2.4.0 + fsnotify adaptation (see §4.1) |
 
-`fs/susfs.c` добавлен в `fs/Makefile`:
+`fs/susfs.c` added to `fs/Makefile`:
 
 ```make
-obj-$(CONFIG_KSU_SUSFS) += susfs.o
+obj-\$(CONFIG_KSU_SUSFS) += susfs.o
 ```
 
-### Что реализует `fs/susfs.c` (v2.4.0)
+### What `fs/susfs.c` (v2.4.0) Implements
 
-- `susfs_add_sus_path()` / `susfs_add_sus_path_loop()` — скрытие путей,
-  бит `AS_FLAGS_SUS_PATH` в `inode->i_mapping->flags`.
-- `susfs_is_inode_sus_path()` — горячий путь проверки inode (учитывает FUSE и
-  uid-фильтр `susfs_is_uid_allowed_for_sus_path()`).
-- `susfs_set_sus_path_uid_filter()` + worker — **новое в v2.4.0**, bitmap
-  UID 10000..19999, для которых sus-path **не** скрывается.
-- `susfs_set_hide_sus_mnts_for_non_su_procs()` — скрытие sus-mount'ов.
+- `susfs_add_sus_path()` / `susfs_add_sus_path_loop()` — path hiding,
+  `AS_FLAGS_SUS_PATH` bit in `inode->i_mapping->flags`.
+- `susfs_is_inode_sus_path()` — inode check hot path (accounts for FUSE and
+  the `susfs_is_uid_allowed_for_sus_path()` UID filter).
+- `susfs_set_sus_path_uid_filter()` + worker — **new in v2.4.0**, bitmap of
+  UIDs 10000..19999 for which sus-paths are **not** hidden.
+- `susfs_set_hide_sus_mnts_for_non_su_procs()` — hiding sus-mounts.
 - `susfs_add_sus_kstat()` / `susfs_update_sus_kstat()` /
-  `susfs_sus_kstat_spoof_*()` — подмена stat/maps/statfs/fdinfo.
+  `susfs_sus_kstat_spoof_*()` — spoofing stat/maps/statfs/fdinfo.
 - `susfs_set_uname()` / `susfs_spoof_uname()`.
 - `susfs_set_cmdline_or_bootconfig()` /
   `susfs_spoof_cmdline_or_bootconfig()`.
-- `susfs_add_open_redirect()` и `susfs_open_redirect_spoof_*()`.
+- `susfs_add_open_redirect()` and `susfs_open_redirect_spoof_*()`.
 - `susfs_add_sus_map()`.
 - `susfs_set_priority_uid_filter()` + `susfs_is_priority_uid_filtered()` —
-  **новое в v2.4.0**.
+  **new in v2.4.0**.
 - `susfs_set_avc_log_spoofing()`, `susfs_add_sus_type()`,
   `susfs_add_sus_avd_allowed_by_type()`, `susfs_spoof_avd_allowed_rcu()` —
-  **новое в v2.4.0** (SELinux type/AVD spoofing).
+  **new in v2.4.0** (SELinux type/AVD spoofing).
 - `susfs_show_version()`, `susfs_show_variant()`, `susfs_get_enabled_features()`.
-- Монитор `/sdcard/Android` через fsnotify: пока `/sdcard` не расшифрован,
-  `susfs_is_sdcard_android_data_not_decrypted` включён.
+- `/sdcard/Android` monitor via fsnotify: while `/sdcard` is not decrypted,
+  `susfs_is_sdcard_android_data_not_decrypted` remains enabled.
 
 ---
 
-## 3. Хуки по файлам (v2.4.0), с функцией-точкой входа
+## 3. Hooks by File (v2.4.0), with Entry-Point Function
 
-Все хуки обёрнуты в `#ifdef CONFIG_KSU_SUSFS*`. Ниже — точка входа и что она
-делает.
+All hooks are wrapped in `#ifdef CONFIG_KSU_SUSFS*`. Below are the entry points
+and what they do.
 
 ### 3.1 `fs/exec.c`
 - `__do_execve_file()`:
-  - до `IS_ERR(filename)` вызывает `ksu_handle_execveat()` /
-    `ksu_handle_execveat_sucompat()` (в зависимости от
+  - before `IS_ERR(filename)`, calls `ksu_handle_execveat()` /
+    `ksu_handle_execveat_sucompat()` (depending on
     `susfs_is_sdcard_android_data_not_decrypted`);
-  - preinit: `ksu_setup_preinit_file()` для PID 1;
-  - в `out_unmark` — `ksu_handle_post_execveat_sucompat()` и
+  - preinit: `ksu_setup_preinit_file()` for PID 1;
+  - in `out_unmark` — `ksu_handle_post_execveat_sucompat()` and
     `ksu_preinit_handle_post_execveat()`.
-- Удалены старые прямые вызовы `ksu_handle_execveat()` из `do_execve()` и
-  `compat_do_execve()` (v2.4.0 перенёс хук внутрь `__do_execve_file`).
-- **Требует** `susfs_is_current_proc_no_su()` из `susfs_def.h`.
+- Removed old direct calls to `ksu_handle_execveat()` from `do_execve()` and
+  `compat_do_execve()` (v2.4.0 moved the hook inside `__do_execve_file`).
+- **Requires** `susfs_is_current_proc_no_su()` from `susfs_def.h`.
 
 ### 3.2 `fs/open.c`
-- `do_faccessat()`: `getname_flags()` + `filename_lookup()` вместо
-  `user_path_at()`, вызов `ksu_handle_faccessat()` для разрешённых UID.
-- `SYSCALL_DEFINE3(faccessat)` больше не вызывает хук напрямую — только
-  `do_faccessat()`, чтобы не дублировать.
+- `do_faccessat()`: `getname_flags()` + `filename_lookup()` instead of
+  `user_path_at()`, calls `ksu_handle_faccessat()` for allowed UIDs.
+- `SYSCALL_DEFINE3(faccessat)` no longer calls the hook directly — only
+  `do_faccessat()`, to avoid duplication.
 
 ### 3.3 `fs/stat.c`
 - `vfs_getattr_nosec()`: `susfs_is_inode_sus_kstat()` +
   `susfs_sus_kstat_spoof_generic_fillattr()` (SUS_KSTAT/FUSE).
-- `vfs_statx_fd()`: `ksu_handle_vfs_fstat()` под
+- `vfs_statx_fd()`: `ksu_handle_vfs_fstat()` under
   `ksu_is_init_rc_hook_enabled`.
 - `vfs_statx()`: `getname_flags()` + `filename_lookup()`,
-  `ksu_handle_stat()`, снятие `STATX_SUS_KSTAT*` из `result_mask`.
-- Удалены прямые manual-hook вызовы из `newfstatat`, `newfstat`, `fstat64`,
-  `fstatat64` (всё внутри `vfs_statx*`).
+  `ksu_handle_stat()`, clears `STATX_SUS_KSTAT*` from `result_mask`.
+- Removed direct manual-hook calls from `newfstatat`, `newfstat`, `fstat64`,
+  `fstatat64` (everything is handled inside `vfs_statx*`).
 
 ### 3.4 `fs/read_write.c`
-- `SYSCALL_DEFINE3(read)`: `ksu_handle_sys_read(fd)` под
-  `ksu_is_init_rc_hook_enabled` (вместо `ksu_init_rc_hook`).
+- `SYSCALL_DEFINE3(read)`: `ksu_handle_sys_read(fd)` under
+  `ksu_is_init_rc_hook_enabled` (instead of `ksu_init_rc_hook`).
 
 ### 3.5 `fs/namei.c`
-- `struct nameidata`: поле `state`, флаги `ND_STATE_LOOKUP_LAST`,
-  `ND_STATE_OPEN_LAST`; `ND_FLAGS_LOOKUP_LAST`.
+- `struct nameidata`: `state` field, `ND_STATE_LOOKUP_LAST`,
+  `ND_STATE_OPEN_LAST` flags; `ND_FLAGS_LOOKUP_LAST`.
 - `set_nameidata()`, `lookup_dcache()`, `__lookup_hash()`,
   `lookup_fast()`, `__lookup_slow()`, `walk_component()`,
   `link_path_walk()`, `lookup_last()`, `lookup_open()`, `do_last()`,
   `do_tmpfile()`, `do_o_path()`, `do_filp_open()`, `readlink_copy()`,
   `vfs_readlink()`:
-  - SUS_PATH: подмена dentry на `susfs_fake_qstr_name` / `-ENOENT`;
-  - OPEN_REDIRECT: подмена path/filename, spoof `readlink`.
-- `filename_lookup()` сделан **не static**, объявлен в `fs/internal.h`
-  (в 4.19 он static, а v2.4.0-хуки вызывают его из `open.c`/`stat.c`).
+  - SUS_PATH: spoofing dentry with `susfs_fake_qstr_name` / `-ENOENT`;
+  - OPEN_REDIRECT: spoofing path/filename, `readlink` spoofing.
+- `filename_lookup()` made **non-static**, declared in `fs/internal.h`
+  (in 4.19 it is static, whereas v2.4.0 hooks call it from `open.c`/`stat.c`).
 
 ### 3.6 `fs/readdir.c`
 - `struct readdir_callback`, `fillonedir()`, `old_readdir()`,
   `getdents`, `getdents_callback`, `filldir()`, `getdents_callback64`,
-  `filldir64()`, `ksys_getdents64()`, compat-варианты:
-  - скрытие имён по `SUSFS_IS_INODE_SUS_PATH` (поиск inode по имени).
-- Дельта v2.4.0: убран специальный FUSE-путь через
-  `susfs_get_data_path()`; теперь просто
-  `buf.sb = f.file->f_inode->i_sb` (см. §4.2).
+  `filldir64()`, `ksys_getdents64()`, compat variants:
+  - hiding names via `SUSFS_IS_INODE_SUS_PATH` (inode lookup by name).
+- v2.4.0 delta: removed the special FUSE path via
+  `susfs_get_data_path()`; now simply uses
+  `buf.sb = f.file->f_inode->i_sb` (see §4.2).
 
 ### 3.7 `fs/namespace.c` (SUS_MOUNT)
-- `mnt_free_id()` — не освобождать fake `mnt_id`.
-- `mnt_alloc_group_id()` — для ksu-домена `ida_alloc_min(...,
+- `mnt_free_id()` — do not free fake `mnt_id`.
+- `mnt_alloc_group_id()` — for the ksu domain, `ida_alloc_min(...,
   DEFAULT_KSU_MNT_GROUP_ID)`.
 - `susfs_alloc_unshare_ksu_vfsmnt()` /
-  `susfs_alloc_non_unshare_ksu_vfsmnt()` — копии `alloc_vfsmnt()` с fake
+  `susfs_alloc_non_unshare_ksu_vfsmnt()` — copies of `alloc_vfsmnt()` with fake
   `mnt_id` / `mnt_group_id`.
 - `__lookup_mnt()`, `vfs_kern_mount()`, `clone_mnt()`, `copy_mnt_ns()` —
-  подстановка fake mount.
-- **4.19-адаптация**: в 4.19 нет `vfs_create_mount()`, поэтому логика
-  fake-mnt-id встроена прямо в `vfs_kern_mount()` (см. §4.3).
+  fake mount substitution.
+- **4.19 adaptation**: 4.19 lacks `vfs_create_mount()`, so the fake-mnt-id
+  logic is embedded directly into `vfs_kern_mount()` (see §4.3).
 
 ### 3.8 `fs/super.c`
-- `get_anon_bdev()`: для ksu-домена выдаёт dev из fake-диапазона
-  (`DEFAULT_KSU_MNT_MINOR_DEV`), чтобы не палить анонимные ФС.
+- `get_anon_bdev()`: for the ksu domain, allocates a dev from the fake range
+  (`DEFAULT_KSU_MNT_MINOR_DEV`) to avoid leaking anonymous filesystems.
 
 ### 3.9 `fs/notify/fdinfo.c`
 - `show_fdinfo()`, `show_mark_fhandle()`, `inotify_fdinfo()`:
-  подмена ino/dev/mnt_id для SUS_KSTAT/OPEN_REDIRECT.
+  spoofing ino/dev/mnt_id for SUS_KSTAT/OPEN_REDIRECT.
 
 ### 3.10 `fs/proc/*`
 - `fs/proc/base.c`:
@@ -164,35 +164,34 @@ obj-$(CONFIG_KSU_SUSFS) += susfs.o
   (`mnt_id`, ino, dev).
 - `fs/proc/task_mmu.c`: `show_map_vma()`, `show_smap()`,
   `show_smaps_rollup()`, `pagemap_read()` — SUS_MAP / SUS_KSTAT /
-  OPEN_REDIRECT. В `pagemap_read()` используется
-  `down_read_killable(&mm->mmap_sem)` + `find_vma()` (см. §4.4).
+  OPEN_REDIRECT. `pagemap_read()` uses
+  `down_read_killable(&mm->mmap_sem)` + `find_vma()` (see §4.4).
 - `fs/proc_namespace.c`: `show_vfsstat()`, `mounts_open()`,
-  `mountinfo_open()`, `mountstats_open()` — скрытие sus-mount'ов.
-- `fs/proc/cmdline.c`: `cmdline_proc_show()` — подмена `/proc/cmdline`.
-  **`fs/proc/bootconfig.c` в 4.19 отсутствует**, поэтому GKI-хук пропущен,
-  используется non-GKI вариант `/proc/cmdline`.
+  `mountinfo_open()`, `mountstats_open()` — hiding sus-mounts.
+- `fs/proc/cmdline.c`: `cmdline_proc_show()` — spoofing `/proc/cmdline`.
+  **`fs/proc/bootconfig.c` does not exist in 4.19**, so the GKI hook is skipped,
+  and the non-GKI `/proc/cmdline` variant is used.
 - `mm/memory.c`: `__access_remote_vm()` — `find_vma()` +
-  `SUSFS_IS_INODE_SUS_MAP()` (см. §4.4).
+  `SUSFS_IS_INODE_SUS_MAP()` (see §4.4).
 
 ### 3.11 `fs/statfs.c`
 - `statfs_by_dentry()`, `vfs_statfs()` — `susfs_sus_kstat_spoof_vfs_statfs()`
-  (подмена `f_type`, ino и т.п.).
-
+  (spoofing `f_type`, ino, etc.).
 ### 3.12 `kernel/sys.c`
-- `__sys_setresuid()`: `ksu_handle_setresuid()` под `CONFIG_KSU`
-  (раньше было под `CONFIG_KSU_MANUAL_HOOK`; BakaSU теперь вызывает это и
-  без manual hook).
+- `__sys_setresuid()`: `ksu_handle_setresuid()` under `CONFIG_KSU`
+  (previously under `CONFIG_KSU_MANUAL_HOOK`; BakaSU now calls this even
+  without manual hook).
 - `setpriority()` / `getpriority()`: `susfs_is_priority_uid_filtered()`
-  под `CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER` (v2.4.0).
-- `newuname()`: `susfs_spoof_uname()` под
+  under `CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER` (v2.4.0).
+- `newuname()`: `susfs_spoof_uname()` under
   `CONFIG_KSU_SUSFS_SPOOF_UNAME`.
 
 ### 3.13 `kernel/reboot.c`
-- `SYSCALL_DEFINE4(reboot)`: `ksu_handle_sys_reboot()`; при ret != 0 —
+- `SYSCALL_DEFINE4(reboot)`: `ksu_handle_sys_reboot()`; if ret != 0 —
   `goto orig_flow`.
 
 ### 3.14 `kernel/kallsyms.c`
-- `s_show()`: скрытие ksu/susfs символов
+- `s_show()`: hiding ksu/susfs symbols
   (`CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS`).
 
 ### 3.15 `block/ioprio.c`
@@ -200,62 +199,62 @@ obj-$(CONFIG_KSU_SUSFS) += susfs.o
   (v2.4.0, `CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER`).
 
 ### 3.16 `drivers/input/input.c`
-- `input_handle_event()`: `ksu_handle_input_handle_event()` под
+- `input_handle_event()`: `ksu_handle_input_handle_event()` under
   `ksu_is_input_hook_enabled`.
-- Убран старый вызов из `input_event()` (перенесён в
-  `input_handle_event`, как в v2.4.0).
+- Removed the old call from `input_event()` (moved into
+  `input_handle_event`, as in v2.4.0).
 
 ### 3.17 SELinux
-- `security/selinux/avc.c`: `avc_dump_query()` — подмена
-  `tsid`/`tcontext` при `susfs_is_avc_log_spoofing_enabled`.
+- `security/selinux/avc.c`: `avc_dump_query()` — spoofing
+  `tsid`/`tcontext` when `susfs_is_avc_log_spoofing_enabled`.
 - `security/selinux/hooks.c`: `setprocattr` →
-  `handle_selinux_setprocattr()` → `my_setprocattr()` (реализация BakaSU).
+  `handle_selinux_setprocattr()` → `my_setprocattr()` (BakaSU implementation).
 - `security/selinux/selinuxfs.c`:
-  - `sel_open_handle_status()` — фейковая status page;
+  - `sel_open_handle_status()` — fake status page;
   - `sel_write_context()` / `sel_write_access()` →
-    `my_write_context()` / `my_write_access()` (реализация BakaSU);
-  - таблица `write_op[]` переключена на `handle_sel_write_*`.
-- **Важно:** это осознанно **v2.3.0-поведение** — используется
-  SELinux-реализация из BakaSU (`my_*`). В v2.4.0 она перенесена внутрь
+    `my_write_context()` / `my_write_access()` (BakaSU implementation);
+  - `write_op[]` table switched to `handle_sel_write_*`.
+- **Important:** this is intentionally **v2.3.0 behavior** — the SELinux
+  implementation from BakaSU (`my_*`) is used. In v2.4.0, it was moved inside
   SUSFS (`susfs_security_context_*`, `susfs_selinux_inode_setxattr`,
-  `susfs_sel_write_*`) и требует ещё и `security/selinux/ss/services.c` +
-  `security/selinux/status.c`. Эти файлы **не портированы**, чтобы не
-  дублировать уже встроенные в BakaSU хуки и не ломать рабочую сборку.
-  См. §5.
+  `susfs_sel_write_*`) and also requires `security/selinux/ss/services.c` +
+  `security/selinux/status.c`. Those files were **not ported** to avoid
+  duplicating hooks already built into BakaSU and breaking a working build.
+  See §5.
 
-### 3.18 Совместимость с BakaSU без SUSFS
+### 3.18 Compatibility with BakaSU Without SUSFS
 
-v2.4.0-хуки заменяют старые manual-hook вызовы. Чтобы сборка
-`./build.sh bakasu` (без `susfs`) не осталась без root-хуков, в точках
-входа сохранены fallback-ветки:
+v2.4.0 hooks replace the old manual-hook calls. To ensure that building
+`./build.sh bakasu` (without `susfs`) is not left without root hooks,
+fallback branches are preserved at the entry points:
 
 ```c
 #if defined(CONFIG_KSU_MANUAL_HOOK) && !defined(CONFIG_KSU_SUSFS)
-	... старый вызов ksu_handle_* ...
+	... old call to ksu_handle_* ...
 #endif
 ```
 
-Это добавлено в:
-- `fs/exec.c` — `ksu_handle_execveat()` (с проверкой `!IS_ERR_OR_NULL`);
-- `fs/open.c` — `ksu_handle_faccessat()` (старая сигнатура с
+This was added to:
+- `fs/exec.c` — `ksu_handle_execveat()` (with `!IS_ERR_OR_NULL` check);
+- `fs/open.c` — `ksu_handle_faccessat()` (old signature with
   `const char __user **`);
 - `fs/stat.c` — `ksu_handle_stat()`, `ksu_handle_newfstat_ret()`,
   `ksu_handle_fstat64_ret()`;
 - `fs/read_write.c` — `ksu_init_rc_hook` / `ksu_handle_sys_read()`;
-- `drivers/input/input.c` — `ksu_input_hook` в `input_event()`;
+- `drivers/input/input.c` — `ksu_input_hook` in `input_event()`;
 - `kernel/reboot.c` — `ksu_handle_sys_reboot()`.
 
-Обе конфигурации (`CONFIG_KSU_SUSFS=y` и `CONFIG_KSU_SUSFS=n` +
-`CONFIG_KSU_MANUAL_HOOK=y`) проверены компиляцией соответствующих объектов.
+Both configurations (`CONFIG_KSU_SUSFS=y` and `CONFIG_KSU_SUSFS=n` +
+`CONFIG_KSU_MANUAL_HOOK=y`) were verified by compiling the corresponding objects.
 
 ---
 
-## 4. Ключевые 4.19-адаптации
+## 4. Key 4.19 Adaptations
 
 ### 4.1 fsnotify: `fs/susfs.c`
 
-В 5.10 колбэк — `handle_inode_event` со структурами `fsnotify_mark`/`qstr`.
-В 4.19 — старый `handle_event`. Заменено:
+In 5.10, the callback is `handle_inode_event` with `fsnotify_mark`/`qstr`
+structures. In 4.19, it is the old `handle_event`. Replaced:
 
 ```c
 /* 5.10 */
@@ -285,16 +284,16 @@ static const struct fsnotify_ops fsnotify_ops = {
 };
 ```
 
-Комментарий в коде: «This and next function is changed for succesful 4.19
-kernel compilation».
+Comment in the code: "This and next function is changed for succesful 4.19
+kernel compilation".
 
-### 4.2 readdir: v2.4.0-дельта
+### 4.2 readdir: v2.4.0 Delta
 
-В v2.3.0 для FUSE-смонтированного `/sdcard` вызывался
-`susfs_get_data_path()` и `path_put()`. В v2.4.0 это убрано:
+In v2.3.0, `susfs_get_data_path()` and `path_put()` were called for FUSE-mounted
+`/sdcard`. In v2.4.0, this was removed:
 
 ```c
-/* было (v2.3.0) */
+/* before (v2.3.0) */
 if (f.file->f_inode->i_sb->s_magic == FUSE_SUPER_MAGIC) {
     path_err = susfs_get_data_path(&path);
     ...
@@ -304,41 +303,40 @@ orig_flow:
 ...
 if (!path_err) path_put(&path);
 
-/* стало (v2.4.0) */
+/* after (v2.4.0) */
 buf.sb = f.file->f_inode->i_sb;
 ```
 
-Это применено ко всем 5 точкам (`old_readdir`, `getdents`, compat-варианты,
+This was applied to all 5 locations (`old_readdir`, `getdents`, compat variants,
 `ksys_getdents64`).
 
 ### 4.3 mount ID: `vfs_kern_mount()`
 
-В 5.10 fake-mnt-id присваивается в `vfs_create_mount()` и
-`clone_mnt()`/`copy_mnt_ns()`. В 4.19 `vfs_create_mount()` нет — создание
-mount'а происходит внутри `vfs_kern_mount()`, поэтому проверка
-`susfs_is_current_ksu_domain()` и установка `DEFAULT_KSU_MNT_ID` /
-`VFSMOUNT_MNT_FLAGS_KSU_UNSHARED_MNT` встроены прямо в `vfs_kern_mount()`
-после `alloc_vfsmnt()`.
+In 5.10, the fake-mnt-id is assigned in `vfs_create_mount()` and
+`clone_mnt()`/`copy_mnt_ns()`. In 4.19, `vfs_create_mount()` does not exist —
+mount creation happens inside `vfs_kern_mount()`, so the
+`susfs_is_current_ksu_domain()` check and setting `DEFAULT_KSU_MNT_ID` /
+`VFSMOUNT_MNT_FLAGS_KSU_UNSHARED_MNT` are embedded directly into `vfs_kern_mount()`
+right after `alloc_vfsmnt()`.
 
-Дополнительно: `CL_COPY_MNT_NS` (BIT(25)) определён локально в
-`fs/namespace.c`, потому что в 4.19 его нет.
+Additionally: `CL_COPY_MNT_NS` (BIT(25)) is defined locally in
+`fs/namespace.c` because it does not exist in 4.19.
 
-### 4.4 mm/proc: mmap_sem и find_vma
+### 4.4 mm/proc: mmap_sem and find_vma
 
-В 4.19:
-- `walk_page_range()` не умеет `vma`-фильтр, поэтому в
-  `pagemap_read()` перед `walk_page_range()` делается
-  `find_vma(mm, start_vaddr)` и проверка `SUSFS_IS_INODE_SUS_MAP`.
-  Блокировка уже взята через
-  `down_read_killable(&mm->mmap_sem)`.
-- В `__access_remote_vm()` — тот же `find_vma()` + `break`.
+In 4.19:
+- `walk_page_range()` does not support a `vma` filter, so in
+  `pagemap_read()`, `find_vma(mm, start_vaddr)` and a `SUSFS_IS_INODE_SUS_MAP`
+  check are performed before `walk_page_range()`.
+  The lock is already acquired via `down_read_killable(&mm->mmap_sem)`.
+- In `__access_remote_vm()` — the same `find_vma()` + `break`.
 
 ### 4.5 `filename_lookup()`
 
-В 4.19 `filename_lookup()` — `static` в `fs/namei.c`. Для вызова из
-`fs/open.c` и `fs/stat.c`:
-- убран `static`;
-- объявление добавлено в `fs/internal.h`:
+In 4.19, `filename_lookup()` is `static` in `fs/namei.c`. To call it from
+`fs/open.c` and `fs/stat.c`:
+- removed `static`;
+- added declaration to `fs/internal.h`:
   ```c
   extern int filename_lookup(int dfd, struct filename *name, unsigned flags,
                              struct path *path, struct path *root);
@@ -346,52 +344,52 @@ mount'а происходит внутри `vfs_kern_mount()`, поэтому п
 
 ### 4.6 includes
 
-- `include/linux/susfs_def.h`: добавлены `linux/sched.h`, `linux/cred.h`
-  (v2.4.0-файл на них рассчитывает, но сам их не включает).
+- `include/linux/susfs_def.h`: added `linux/sched.h`, `linux/cred.h`
+  (the v2.4.0 file relies on them, though it does not include them itself).
 - `fs/open.c`, `fs/stat.c`, `fs/exec.c`, `fs/namei.c`, `fs/readdir.c`,
   `fs/namespace.c`, `fs/proc/task_mmu.c`, `mm/memory.c` — `susfs_def.h`
-  под соответствующими `CONFIG_KSU_SUSFS*`.
+  under their respective `CONFIG_KSU_SUSFS*`.
 
 ---
 
-## 5. Осознанные отличия от upstream v2.4.0
+## 5. Intentional Deviations from Upstream v2.4.0
 
-1. **SELinux-хуки остаются на стороне BakaSU.**
-   Используются `my_setprocattr`, `my_write_context`, `my_write_access`,
-   `fake_status`, `initialize_fake_status`, `ksu_selinux_hide_running`
-   (v2.3.0-схема). Не портированы:
+1. **SELinux hooks remain on the BakaSU side.**
+   `my_setprocattr`, `my_write_context`, `my_write_access`,
+   `fake_status`, `initialize_fake_status`, and `ksu_selinux_hide_running`
+   (v2.3.0 scheme) are used. Not ported:
    - `security/selinux/ss/services.c` (`susfs_string_to_context_struct`,
      `susfs_security_context_to_sid*`,
      `susfs_security_compute_av_user`);
-   - `security/selinux/status.c` (`susfs_is_current_ksu_domain()` в
+   - `security/selinux/status.c` (`susfs_is_current_ksu_domain()` in
      `selinux_status_update_*`);
-   - v2.4.0-обёртки `susfs_selinux_inode_setxattr` /
+   - v2.4.0 wrappers `susfs_selinux_inode_setxattr` /
      `susfs_selinux_setprocattr` / `susfs_sel_write_*`.
 
-   Причина: BakaSU уже содержит рабочие реализации, а 5.10-версия этих
-   функций завязана на `struct selinux_policy`/`rcu_dereference(state->policy)`
-   и `avd_init(policy, ...)`, которых в 4.19 нет (там `state->ss` и
-   `read_lock(&state->ss->policy_rwlock)`, `avd_init(state, ...)`).
-   При переносе потребовалась бы отдельная адаптация — на работу SUSFS это
-   не влияет.
+   Reason: BakaSU already contains working implementations, whereas the 5.10
+   version of these functions relies on `struct selinux_policy`/`rcu_dereference(state->policy)`
+   and `avd_init(policy, ...)`, which do not exist in 4.19 (4.19 uses `state->ss`,
+   `read_lock(&state->ss->policy_rwlock)`, and `avd_init(state, ...)`).
+   Porting them would require separate adaptation — this does not affect SUSFS
+   functionality.
 
-2. **`fs/proc/bootconfig.c` отсутствует в 4.19** → GKI-хук пропущен,
-   non-GKI `/proc/cmdline` работает.
+2. **`fs/proc/bootconfig.c` does not exist in 4.19** → GKI hook skipped,
+   non-GKI `/proc/cmdline` works.
 
-3. **BakaSU supercall dispatch не знает новых команд v2.4.0**
+3. **BakaSU supercall dispatch does not recognize new v2.4.0 commands**
    (`CMD_SUSFS_SET_SUS_PATH_UID_FILTER 0x55554`,
    `CMD_SUSFS_SET_PRIORITY_UID_FILTER 0x60030`,
-   `CMD_SUSFS_SHOW_*`). Конфиги `KSU_SUSFS_PRIORITY_UID_FILTER` и
-   uid-фильтр SUS_PATH включены, но добавить UID из userspace через
-   BakaSU нельзя — bitmap остаётся пустым (фильтр ничего не скрывает и
-   ничего не ломает). Если нужен полный v2.4.0-функционал, нужно добавить
-   dispatch в `KernelSU/kernel/` (это изменение BakaSU, а не ядра).
+   `CMD_SUSFS_SHOW_*`). `KSU_SUSFS_PRIORITY_UID_FILTER` and the SUS_PATH
+   uid-filter configs are enabled, but UIDs cannot be added from userspace via
+   BakaSU — the bitmap remains empty (the filter hides nothing and breaks
+   nothing). If full v2.4.0 functionality is needed, dispatch must be added in
+   `KernelSU/kernel/` (this is a BakaSU change, not a kernel change).
 
 ---
 
-## 6. Конфигурация
+## 6. Configuration
 
-Включается в `build.sh` при `susfs`:
+Enabled in `build.sh` when `susfs` is specified:
 
 ```
 CONFIG_KSU_SUSFS=y
@@ -407,92 +405,92 @@ CONFIG_KSU_SUSFS_SUS_MAP=y
 CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER=y
 ```
 
-`KernelSU/kernel/Kconfig` обновлён под официальный набор SUSFS-опций
-(BakaSU-овский набор 10 опций заменён/дополнен). При обновлении BakaSU
-из git этот файл может быть перезаписан — проверяйте, что опции на месте.
+`KernelSU/kernel/Kconfig` has been updated to match the official SUSFS option
+set (BakaSU's 10-option set was replaced/expanded). When updating BakaSU from
+git, this file may get overwritten — verify that these options remain in place.
 
-При `olddefconfig` Kconfig может печатать
-`warning: choice value used outside its choice group` — это следствие того,
-что BakaSU объявляет `KSU_SUSFS` дважды (как вариант выбора «SUSFS Inline
-Hook» в меню метода хуков и как обычный bool в меню SUSFS). Предупреждение
-безвредно: `build.sh` явно выставляет нужные опции через `scripts/config`.
+During `olddefconfig`, Kconfig may print
+`warning: choice value used outside its choice group` — this is a consequence of
+BakaSU declaring `KSU_SUSFS` twice (as a "SUSFS Inline Hook" option in the hook
+method choice menu and as a regular bool in the SUSFS menu). The warning is
+harmless: `build.sh` explicitly sets the required options via `scripts/config`.
 
-Сборка:
+Build:
 
 ```sh
 JOBS=3 ./build.sh bakasu susfs
 ```
 
-ccache: `$HOME/.ccache-op9r`, лимит 25 GB (см. `build.sh`).
+ccache: `$HOME/.ccache-op9r`, 25 GB limit (see `build.sh`).
 
 ---
 
-## 7. Обновление SUSFS через git
+## 7. Updating SUSFS via git
 
-`susfs4ksu/` — обычный git-checkout внутри дерева. Обновление:
+`susfs4ksu/` is a regular git checkout inside the tree. Updating:
 
 ```sh
-./update-susfs.sh                 # подтянуть latest из origin (fast-forward)
-./update-susfs.sh <commit|tag>    # переключиться на конкретную ревизию
+./update-susfs.sh                 # pull latest from origin (fast-forward)
+./update-susfs.sh <commit|tag>    # switch to a specific revision
 ```
 
-Скрипт:
+The script:
 
-1. `git fetch --tags --prune origin` в `susfs4ksu/`;
-2. checkout/pull выбранной ревизии;
-3. копирует `fs/susfs.c`, `include/linux/susfs.h`,
-   `include/linux/susfs_def.h` в дерево ядра;
-4. применяет 4.19-адаптацию fsnotify к `fs/susfs.c` (и добавляет
-   `sched.h`/`cred.h` в `susfs_def.h`, если их нет);
-5. раскладывает патч на per-file diff'ы в
-   `.susfs-work/split/<ref>/`, чтобы было видно, какие хуки изменились;
-6. печатает список файлов, которые нужно перепроверить вручную.
+1. Runs `git fetch --tags --prune origin` in `susfs4ksu/`;
+2. Checks out / pulls the selected revision;
+3. Copies `fs/susfs.c`, `include/linux/susfs.h`, and
+   `include/linux/susfs_def.h` into the kernel tree;
+4. Applies the 4.19 fsnotify adaptation to `fs/susfs.c` (and adds
+   `sched.h`/`cred.h` to `susfs_def.h` if missing);
+5. Splits the patch into per-file diffs in
+   `.susfs-work/split/<ref>/` so you can see which hooks changed;
+6. Prints the list of files that need to be manually re-checked.
 
-**Важно:** скрипт обновляет только «чистые» файлы SUSFS. Хуки в VFS/mm/
-SELinux он не применяет автоматически — их нужно сверить с новым патчем
-(`.susfs-work/split/<ref>/`) и с таблицей из §3. Это защищает от
-автоматического затирания уже адаптированного под 4.19 кода.
+**Important:** the script only updates the "clean" SUSFS files. It does not
+automatically apply hooks in VFS/mm/SELinux — you must cross-check them against
+the new patch (`.susfs-work/split/<ref>/`) and the table in §3. This prevents
+already 4.19-adapted code from being automatically overwritten.
 
-После обновления:
+After updating:
 
 ```sh
-git diff --stat                 # что изменилось
+git diff --stat                 # what changed
 grep -rn 'CONFIG_KSU_SUSFS' fs kernel mm security block drivers/input | head
 JOBS=3 ./build.sh bakasu susfs
 ```
 
 ---
 
-## 8. Проверка на устройстве
+## 8. On-Device Verification
 
-После прошивки:
+After flashing:
 
 ```sh
 su -c 'cat /proc/kallsyms | grep -i susfs | head'
-su -c 'ksu_susfs show version'      # если установлен ksu_susfs из susfs4ksu
+su -c 'ksu_susfs show version'      # if ksu_susfs from susfs4ksu is installed
 su -c 'ksu_susfs show enabled_features'
 dmesg | grep -i susfs
 ```
 
-Ожидаемо: `susfs: v2.4.0`, список включённых фич, отсутствие oops/panic.
-Скрытие путей/маунтов проверяется приложением-детектором и обычной работой
-банковских приложений.
+Expected output: `susfs: v2.4.0`, the list of enabled features, and no
+oops/panic. Path/mount hiding can be verified using a detector app and normal
+usage of banking apps.
 
 ---
 
-## 9. Не регрессировать: CAP_CHECKPOINT_RESTORE
+## 9. Do Not Regress: CAP_CHECKPOINT_RESTORE
 
-Изначальный фриз ядра был вызван отсутствием capability 40
-(`CAP_CHECKPOINT_RESTORE`): `prctl(PR_CAPBSET_READ, 40)` возвращал `EINVAL`,
-приложение падало в `SIGABRT`. Исправление уже в дереве:
+The initial kernel freeze was caused by the missing capability 40
+(`CAP_CHECKPOINT_RESTORE`): `prctl(PR_CAPBSET_READ, 40)` returned `EINVAL`,
+causing apps to crash with `SIGABRT`. The fix is already in the tree:
 
 - `include/uapi/linux/capability.h`
 - `include/linux/capability.h`
 - `security/selinux/include/classmap.h`
 
-Источник: `ZAKE-Z/android_kernel_oneplus_sm8250-gamepad-browser-fix`,
+Source: `ZAKE-Z/android_kernel_oneplus_sm8250-gamepad-browser-fix`,
 commit `54f279210d93798b55d659ca2402762e997776a3`.
 
-Рабочая сборка с этим фиксом:
+Working build containing this fix:
 `OP9R-4.19.325-BAKASU-20261121-111455.zip`
 (sha256 `ad0bffc30ae439c45032bc06103ada54967a5e12556bc73258e0bdcc276a6066`).
