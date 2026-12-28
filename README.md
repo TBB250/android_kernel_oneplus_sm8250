@@ -206,7 +206,7 @@ security/baseband-guard/                        Baseband-guard LSM (built-in)
 include/uapi/linux/close_range.h, fs/file.c     close_range(2) backport
 collect_*.sh                                    on-device diagnostic helpers
 BONUSCONFIG.md                                  bonus flavour documentation
-susfs5.10-4.19fork.md                           SUSFS port documentation (RU)
+susfs5.10-4.19fork.md                           SUSFS port documentation (EN)
 susfs5.10-4.19forkrussian.md                    SUSFS port documentation (RU copy)
 ```
 
