@@ -423,7 +423,13 @@ make -j"$JOBS" O=out \
 	CROSS_COMPILE="$CROSS_COMPILE" \
 	NM=llvm-nm \
 	OBJDUMP=llvm-objdump \
-	STRIP=llvm-strip
+	STRIP=llvm-strip \
+	LD=ld.lld \
+	AR=llvm-ar \
+	AS=llvm-as \
+	OBJCOPY=llvm-objcopy \
+	LLVM=1 \
+	LLVM_IAS=1
 
 ZIMAGE_DIR="$KERNEL_DIR/out/arch/arm64/boot"
 [[ -f "$ZIMAGE_DIR/Image" ]] || die "missing build artifact: $ZIMAGE_DIR/Image"
