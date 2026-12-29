@@ -128,7 +128,7 @@ cleanup_bakasu() {
 }
 trap cleanup_bakasu EXIT
 
-# Разбор аргументов командной строки (если переданы)
+# CLI args
 if [[ $# -gt 0 ]]; then
 	while [[ $# -gt 0 ]]; do
 		case "$1" in
@@ -179,19 +179,19 @@ if [[ "$BONUS_UV" == "1" ]]; then
 	BONUS_ENABLED=1
 fi
 
-# Интерактивный опрос, если параметры не заданы при запуске
+# Ask for information
 if [[ -z "$BAKASU_ENABLED" ]]; then
-	echo -e "${BLUE}=== Настройка сборки ядра для OnePlus 9R ===${NOCOL}"
-	read -rp "Включить BakaSU (KernelSU)? [y/N]: " ans_ksu
-	if [[ "${ans_ksu,,}" =~ ^(y|yes|д|да)$ ]]; then
+	echo -e "${BLUE}=== OnePlus 9R compilation settings ===${NOCOL}"
+	read -rp "Enable BakaSU (KernelSU)? [y/N]: " ans_ksu
+	if [[ "${ans_ksu,,}" =~ ^(y|yes)$ ]]; then
 		BAKASU_ENABLED=1
-		read -rp "Укажите ветку, тег или коммит BakaSU [по умолчанию: pinned]: " ans_ref
+		read -rp "Branch, tag or commit from BakaSU [default: pinned]: " ans_ref
 		if [[ -n "$ans_ref" ]]; then
 			BAKASU_REF="$ans_ref"
 		fi
 
-		read -rp "Включить поддержку SUSFS? (требуются вшитые патчи SUSFS в ядре!) [y/N]: " ans_susfs
-		if [[ "${ans_susfs,,}" =~ ^(y|yes|д|да)$ ]]; then
+		read -rp "Enable SUSFS? [y/N]: " ans_susfs
+		if [[ "${ans_susfs,,}" =~ ^(y|yes)$ ]]; then
 			SUSFS_ENABLED=1
 		else
 			SUSFS_ENABLED=0
@@ -201,17 +201,17 @@ if [[ -z "$BAKASU_ENABLED" ]]; then
 		SUSFS_ENABLED=0
 	fi
 
-	read -rp "Включить экспериментальные твики (bonus: GPU OC + профиль)? [y/N]: " ans_bonus
-	if [[ "${ans_bonus,,}" =~ ^(y|yes|д|да)$ ]]; then
+	read -rp "Enable experimental bonus tweaks? [y/N]: " ans_bonus
+	if [[ "${ans_bonus,,}" =~ ^(y|yes)$ ]]; then
 		BONUS_ENABLED=1
-		read -rp "Включить также GPU undervolt (bonus-uv)? [y/N]: " ans_uv
-		if [[ "${ans_uv,,}" =~ ^(y|yes|д|да)$ ]]; then
+		read -rp "Enable GPU undervolt (bonus-uv)? [y/N]: " ans_uv
+		if [[ "${ans_uv,,}" =~ ^(y|yes)$ ]]; then
 			BONUS_UV=1
 		fi
 	fi
 fi
 
-# Формирование имени сборки (FLAVOR)
+# FLAVOR
 if (( BAKASU_ENABLED )); then
 	BUILD_FLAVOR="BAKASU"
 else
@@ -227,7 +227,7 @@ if (( BONUS_UV )); then
 	BUILD_FLAVOR+="-UV"
 fi
 
-# Скачивание Clang-10 при необходимости
+# Clang 10 installation
 if [[ ! -x "$CLANG_DIR/bin/clang" ]]; then
 	mkdir -p -- "$CLANG_DIR"
 	pushd "$CLANG_DIR" >/dev/null
@@ -317,7 +317,7 @@ prepare_bakasu() {
 		prepare_args+=(--no-patches)
 	fi
 
-	echo -e "${GREEN}**** Интеграция BakaSU (ref: ${BAKASU_REF:-main}) ****${NOCOL}"
+	echo -e "${GREEN}**** BakaSU integration (ref: ${BAKASU_REF:-main}) ****${NOCOL}"
 	./prepare.sh "${prepare_args[@]}"
 
 	git -C KernelSU rev-parse --verify 'HEAD^{commit}' >/dev/null ||
@@ -356,10 +356,10 @@ parse_build_logs() {
 			grep -E '(: (error|fatal error):|Error [0-9]+|undefined reference|ld\.lld: error:)' \
 			> "$ERR_ONLY_LOG" || true
 
-		echo -e "${BLUE}[i] Логи сохранены в $LOG_DIR/:${NOCOL}"
-		echo -e "    Полный:        $(basename "$FULL_LOG")"
-		echo -e "    Warn + Error:  $(basename "$WARN_ERR_LOG") ($(wc -l < "$WARN_ERR_LOG") строк)"
-		echo -e "    Только Error:  $(basename "$ERR_ONLY_LOG") ($(wc -l < "$ERR_ONLY_LOG") строк)"
+		echo -e "${BLUE}[i] Logs saved in $LOG_DIR/:${NOCOL}"
+		echo -e "    Full:        $(basename "$FULL_LOG")"
+		echo -e "    Warn + Error:  $(basename "$WARN_ERR_LOG") ($(wc -l < "$WARN_ERR_LOG") lines)"
+		echo -e "    Only Error:  $(basename "$ERR_ONLY_LOG") ($(wc -l < "$ERR_ONLY_LOG") lines)"
 	fi
 }
 
@@ -377,7 +377,7 @@ if (( BAKASU_ENABLED )); then
 	./scripts/config --file out/.config --enable KSU --enable KSU_MANUAL_HOOK \
 		--disable KSU_TRACEPOINT_HOOK
 	if (( SUSFS_ENABLED )); then
-		echo -e "${YELLOW}[+] Включение параметров SUSFS в .config...${NOCOL}"
+		echo -e "${YELLOW}[+] Enabling SUSFS in .config...${NOCOL}"
 		./scripts/config --file out/.config \
 			--enable KSU_SUSFS \
 			--enable KSU_SUSFS_SUS_PATH \
@@ -401,12 +401,12 @@ else
 fi
 
 if (( BONUS_ENABLED )); then
-	echo -e "${YELLOW}[+] Наложение профиля kona-perf-bonus.config...${NOCOL}"
+	echo -e "${YELLOW}[+] Merging kona-perf-bonus.config...${NOCOL}"
 	./scripts/kconfig/merge_config.sh -m -O out out/.config \
 		arch/arm64/configs/vendor/kona-perf-bonus.config >/dev/null ||
 		die "failed to merge kona-perf-bonus.config"
 	if (( BONUS_UV )); then
-		echo -e "${YELLOW}[+] Включение GPU undervolt (bonus-uv)...${NOCOL}"
+		echo -e "${YELLOW}[+] Enabling GPU undervolt (bonus-uv)...${NOCOL}"
 		./scripts/kconfig/merge_config.sh -m -O out out/.config \
 			arch/arm64/configs/vendor/kona-perf-bonus-uv.config >/dev/null ||
 			die "failed to merge kona-perf-bonus-uv.config"
@@ -432,7 +432,7 @@ BUILD_TIME="$(date '+%Y%m%d-%H%M%S')"
 PACKAGE="$KERNEL_DIR/OP9R-4.19.325-${BUILD_FLAVOR}-${BUILD_TIME}.zip"
 PACKAGE_DIR="$(mktemp -d /tmp/op9r-package.XXXXXX)"
 
-# Копируем ТОЛЬКО Image (без dtb и dtbo.img, чтобы сохранить родные таблицы устройства порта)
+# Copying ONLY Image
 cp -f -- "$ZIMAGE_DIR/Image" "$PACKAGE_DIR/Image"
 cp -a -- anykernel/. "$PACKAGE_DIR/"
 rm -rf -- "$PACKAGE_DIR/.git" "$PACKAGE_DIR/.github"
