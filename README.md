@@ -221,6 +221,7 @@ susfs5.10-4.19forkrussian.md                    SUSFS port documentation (RU cop
 * Clang-10 builds: [ZyCromerZ/Clang](https://github.com/ZyCromerZ/Clang).
 * `close_range(2)` and `CAP_CHECKPOINT_RESTORE` backports follow the upstream
   Linux and AOSP implementations.
+* Antman: [Neutron-Toolchains/antman](https://github.com/Neutron-Toolchains/antman/tree/main)
 
 ## AI disclosure
 
