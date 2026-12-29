@@ -461,6 +461,7 @@ CLANG_FLAGS :=
 
 KBUILD_CFLAGS += -mgeneral-regs-only $(lseinstr) $(brokengasinst)
 KBUILD_CFLAGS += -mcpu=cortex-a77 -march=armv8.2-a+lse+crypto+dotprod+fp16
+KBUILD_LDFLAGS += -mllvm -mcpu=cortex-a77
 
 # ifdef VENDOR_EDIT
 KBUILD_CFLAGS +=   -DVENDOR_EDIT
