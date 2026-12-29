@@ -333,6 +333,37 @@ if (( BONUS_ENABLED )); then
 	apply_bonus_patches
 fi
 
+# Logging for errors, warnings+errors, everything
+LOG_DIR="$KERNEL_DIR/logs"
+mkdir -p -- "$LOG_DIR"
+LOG_STAMP="$(date '+%Y%m%d-%H%M%S')"
+
+FULL_LOG="$LOG_DIR/build-full-${BUILD_FLAVOR}-${LOG_STAMP}.log"
+WARN_ERR_LOG="$LOG_DIR/build-warn-err-${BUILD_FLAVOR}-${LOG_STAMP}.log"
+ERR_ONLY_LOG="$LOG_DIR/build-errors-${BUILD_FLAVOR}-${LOG_STAMP}.log"
+
+# Filtration after compilation
+parse_build_logs() {
+	if [[ -f "$FULL_LOG" ]]; then
+		# Clearing colors
+		sed -r 's/\x1B\[[0-9;]*[mK]//g' "$FULL_LOG" | \
+			grep -E '(: (warning|error|fatal error):|Error [0-9]+|undefined reference|ld\.lld: error:)' \
+			> "$WARN_ERR_LOG" || true
+
+		sed -r 's/\x1B\[[0-9;]*[mK]//g' "$FULL_LOG" | \
+			grep -E '(: (error|fatal error):|Error [0-9]+|undefined reference|ld\.lld: error:)' \
+			> "$ERR_ONLY_LOG" || true
+
+		echo -e "${BLUE}[i] Логи сохранены в $LOG_DIR/:${NOCOL}"
+		echo -e "    Полный:        $(basename "$FULL_LOG")"
+		echo -e "    Warn + Error:  $(basename "$WARN_ERR_LOG") ($(wc -l < "$WARN_ERR_LOG") строк)"
+		echo -e "    Только Error:  $(basename "$ERR_ONLY_LOG") ($(wc -l < "$ERR_ONLY_LOG") строк)"
+	fi
+}
+
+# Everything will be in terminal and log too
+exec > >(tee -a "$FULL_LOG") 2>&1
+
 echo -e "$BLUE***********************************************"
 echo "    BUILDING ONEPLUS 9R KERNEL ($BUILD_FLAVOR)"
 echo "    DEFCONFIG: $KERNEL_DEFCONFIG"
