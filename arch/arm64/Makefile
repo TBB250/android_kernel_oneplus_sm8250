@@ -49,6 +49,10 @@ $(warning Detected assembler with broken .inst; disassembly will be unreliable)
   endif
 endif
 
+KBUILD_CFLAGS += -Wno-default-const-init-var-unsafe \
+                 -Wno-default-const-init-field-unsafe \
+                 -Wno-declaration-after-statement
+
 ifeq ($(cc-name),clang)
 KBUILD_CFLAGS	+= -mno-implicit-float
 else
