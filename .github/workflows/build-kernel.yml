@@ -48,12 +48,15 @@ jobs:
           sudo apt-get install -y \
             build-essential bc bison flex cpio perl python3 \
             libssl-dev libelf-dev rsync zip p7zip-full ccache curl git \
-            gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
-          mkdir -p "$HOME/toolchains/neutron-clang"
-          cd "$HOME/toolchains/neutron-clang"
-          curl -LO "https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman"
-          chmod +x antman
-          ./antman -S --noconfirm
+            gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
+zstd axel
+          if [ ! -x "$HOME/toolchains/neutron-clang/bin/clang" ]; then
+            mkdir -p "$HOME/toolchains/neutron-clang"
+            cd "$HOME/toolchains/neutron-clang"
+            curl -fsSL "https://githubusercontent.com" -o antman
+            chmod +x antman
+            ./antman -S=latest --noconfirm --noprogress
+          fi
 
       - name: Show versions
         run: |
@@ -72,7 +75,7 @@ jobs:
       - name: Build
         env:
           JOBS: 4
-          CLANG_DIR: ${{ runner.temp }}/clang-10
+          CLANG_DIR: ${{ runner.home }}/toolchains/neutron-clang
           CCACHE_DIR: ${{ runner.temp }}/ccache
           CCACHE_MAXSIZE: 5G
         run: |
