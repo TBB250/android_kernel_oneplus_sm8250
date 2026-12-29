@@ -7,7 +7,7 @@ MAIN_DIR="$(dirname -- "$KERNEL_DIR")"
 cd "$KERNEL_DIR"
 
 KERNEL_DEFCONFIG="${KERNEL_DEFCONFIG:-vendor/kona-perf_defconfig}"
-CLANG_DIR="${CLANG_DIR:-$MAIN_DIR/clang-10}"
+CLANG_DIR="${$HOME/toolchains/neutron-clang}"
 CROSS_COMPILE="${CROSS_COMPILE:-aarch64-linux-gnu-}"
 JOBS="${JOBS:-$(nproc --all)}"
 BAKASU_PATCHES="${BAKASU_PATCHES:-1}"
@@ -227,21 +227,15 @@ if (( BONUS_UV )); then
 	BUILD_FLAVOR+="-UV"
 fi
 
-# Clang 10 installation
+# Clang  installation
 if [[ ! -x "$CLANG_DIR/bin/clang" ]]; then
-	mkdir -p -- "$CLANG_DIR"
-	pushd "$CLANG_DIR" >/dev/null
-	if [[ ! -s Clang-10-link.txt ]]; then
-		curl -fsSL --retry 3 \
-			-o Clang-10-link.txt \
-			https://raw.githubusercontent.com/ZyCromerZ/Clang/main/Clang-10-link.txt
-	fi
-	clang_link="$(tr -d '\r\n' < Clang-10-link.txt)"
-	[[ "$clang_link" == https://* ]] || die "invalid Clang archive URL"
-	clang_archive="${clang_link##*/}"
-	curl -fL --retry 3 -o "$clang_archive" "$clang_link"
-	tar -xf "$clang_archive"
-	popd >/dev/null
+	echo "Installing neutron clang via antman"
+	mkdir -p "$HOME/toolchains/neutron-clang"
+	cd "$HOME/toolchains/neutron-clang"
+	curl -LO "https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman"
+	chmod +x antman
+	./antman -S --noconfirm
+	cd "$KERNEL_DIR"
 fi
 
 export PATH="$CLANG_DIR/bin:$PATH"

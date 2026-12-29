@@ -35,6 +35,13 @@ jobs:
             /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
           df -h
 
+      - name: Cache Neutron Clang toolchain
+        id: cache-clang
+        uses: actions/cache@v4
+        with:
+          path: ~/toolchains/neutron-clang
+          key: neutron-clang-${{ runner.os }}-v1
+          
       - name: Install dependencies
         run: |
           sudo apt-get update
@@ -42,18 +49,17 @@ jobs:
             build-essential bc bison flex cpio perl python3 \
             libssl-dev libelf-dev rsync zip p7zip-full ccache curl git \
             gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
+          mkdir -p "$HOME/toolchains/neutron-clang"
+          cd "$HOME/toolchains/neutron-clang"
+          curl -LO "https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman"
+          chmod +x antman
+          ./antman -S --noconfirm
 
       - name: Show versions
         run: |
           gcc --version | head -n1
           ccache --version | head -n1
           7z i | head -n3 || true
-
-      - name: Cache Clang toolchain
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/clang-10
-          key: clang-10-zyc-${{ runner.os }}-v1
 
       - name: Cache ccache
         uses: actions/cache@v4
