@@ -41,7 +41,7 @@ jobs:
         with:
           path: ~/toolchains/neutron-clang
           key: neutron-clang-${{ runner.os }}-v1
-          
+
       - name: Install dependencies
         run: |
           sudo apt-get update
@@ -49,11 +49,11 @@ jobs:
             build-essential bc bison flex cpio perl python3 \
             libssl-dev libelf-dev rsync zip p7zip-full ccache curl git \
             gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
-zstd axel
+            zstd axel
           if [ ! -x "$HOME/toolchains/neutron-clang/bin/clang" ]; then
             mkdir -p "$HOME/toolchains/neutron-clang"
             cd "$HOME/toolchains/neutron-clang"
-            curl -fsSL "https://githubusercontent.com" -o antman
+            curl -fsSL "https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman" -o antman
             chmod +x antman
             ./antman -S=latest --noconfirm --noprogress
           fi
@@ -75,10 +75,10 @@ zstd axel
       - name: Build
         env:
           JOBS: 4
-          CLANG_DIR: ${{ runner.home }}/toolchains/neutron-clang
           CCACHE_DIR: ${{ runner.temp }}/ccache
           CCACHE_MAXSIZE: 5G
         run: |
+          export CLANG_DIR="$HOME/toolchains/neutron-clang"
           ./build.sh ${{ inputs.build_args }}
 
       - name: Upload AnyKernel package
