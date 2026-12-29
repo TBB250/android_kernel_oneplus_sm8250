@@ -92,6 +92,8 @@ cleanup_bakasu() {
 	local rc=$?
 	set +e
 
+	parse_build_logs
+	
 	revert_bonus_patches
 
 	if [[ -n "$BAKASU_BACKUP_DIR" ]]; then
