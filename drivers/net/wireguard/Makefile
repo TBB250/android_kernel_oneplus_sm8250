@@ -15,3 +15,5 @@ wireguard-y += ratelimiter.o
 wireguard-y += cookie.o
 wireguard-y += netlink.o
 obj-$(CONFIG_WIREGUARD) := wireguard.o
+CFLAGS_REMOVE_peerlookup.o += -mgeneral-regs-only
+CFLAGS_REMOVE_noise.o += -mgeneral-regs-only

@@ -157,3 +157,4 @@ $(objtree)/$(chg_ic_cfg_h): $(chg_top_cfg) $(chg_ic_cfg) $(chg_ic_cfg_parse)
 
 $(objtree)/$(chg_ic_cfg_json): $(chg_top_cfg) $(chg_ic_cfg) $(chg_ic_cfg_parse)
 	$(call cmd,merge_chg_cfg)
+CFLAGS_REMOVE_oplus_chg_comm.o += -mgeneral-regs-only

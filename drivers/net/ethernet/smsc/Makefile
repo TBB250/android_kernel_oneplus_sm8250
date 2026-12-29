@@ -10,3 +10,4 @@ obj-$(CONFIG_EPIC100) += epic100.o
 obj-$(CONFIG_SMSC9420) += smsc9420.o
 obj-$(CONFIG_SMC911X) += smc911x.o
 obj-$(CONFIG_SMSC911X) += smsc911x.o
+CFLAGS_REMOVE_smsc9420.o += -mgeneral-regs-only

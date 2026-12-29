@@ -12,3 +12,4 @@ nvme-loop-y	+= loop.o
 nvmet-rdma-y	+= rdma.o
 nvmet-fc-y	+= fc.o
 nvme-fcloop-y	+= fcloop.o
+CFLAGS_REMOVE_rdma.o += -mgeneral-regs-only

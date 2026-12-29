@@ -25,3 +25,4 @@ obj-m +=ieee80211_crypt-rsl.o
 obj-m +=ieee80211_crypt_wep-rsl.o
 obj-m +=ieee80211_crypt_tkip-rsl.o
 obj-m +=ieee80211_crypt_ccmp-rsl.o
+CFLAGS_REMOVE_ieee80211_softmac.o += -mgeneral-regs-only

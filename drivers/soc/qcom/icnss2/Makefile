@@ -8,3 +8,4 @@ icnss2-y += debug.o
 icnss2-y += power.o
 icnss2-y += genl.o
 icnss2-$(CONFIG_ICNSS2_QMI) += qmi.o
+CFLAGS_REMOVE_qmi.o += -mgeneral-regs-only

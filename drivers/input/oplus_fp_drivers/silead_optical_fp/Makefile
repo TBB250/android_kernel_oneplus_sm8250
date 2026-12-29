@@ -23,3 +23,5 @@ endif
 endif
 endif
 
+CFLAGS_REMOVE_silead_spi_qcom.o += -mgeneral-regs-only
+CFLAGS_REMOVE_silead_spi_mtk.o += -mgeneral-regs-only

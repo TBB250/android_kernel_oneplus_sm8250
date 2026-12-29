@@ -40,3 +40,5 @@ obj-y += proximity/
 obj-y += resolver/
 obj-y += temperature/
 obj-y += trigger/
+CFLAGS_REMOVE_industrialio-core.o += -mgeneral-regs-only
+CFLAGS_REMOVE_industrialio-trigger.o += -mgeneral-regs-only

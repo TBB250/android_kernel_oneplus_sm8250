@@ -19,3 +19,4 @@ skfp-objs :=  skfddi.o    hwmtm.o    fplustm.o  smt.o      cfm.o     \
 #   thus simplify fixes to it), please do not clean it up!
 
 ccflags-y := -DPCI -DMEM_MAPPED_IO -Wno-strict-prototypes
+CFLAGS_REMOVE_pcmplc.o += -mgeneral-regs-only

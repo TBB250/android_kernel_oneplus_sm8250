@@ -201,3 +201,8 @@ $(obj)/53c700_d.h: $(src)/53c700.scr $(src)/script_asm.pl
 	$(PERL) -s $(src)/script_asm.pl -ncr7x0_family $@ $(@:_d.h=_u.h) < $<
 
 endif
+CFLAGS_REMOVE_scsi_error.o += -mgeneral-regs-only
+CFLAGS_REMOVE_advansys.o += -mgeneral-regs-only
+CFLAGS_REMOVE_qla1280.o += -mgeneral-regs-only
+CFLAGS_REMOVE_atari_scsi.o += -mgeneral-regs-only
+CFLAGS_REMOVE_mesh.o += -mgeneral-regs-only

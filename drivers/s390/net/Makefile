@@ -18,3 +18,5 @@ obj-$(CONFIG_QETH_L3) += qeth_l3.o
 
 ism-y := ism_drv.o
 obj-$(CONFIG_ISM) += ism.o
+CFLAGS_REMOVE_ctcm_main.o += -mgeneral-regs-only
+CFLAGS_REMOVE_qeth_core_main.o += -mgeneral-regs-only

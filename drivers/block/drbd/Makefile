@@ -7,3 +7,6 @@ drbd-y += drbd_nla.o
 drbd-$(CONFIG_DEBUG_FS) += drbd_debugfs.o
 
 obj-$(CONFIG_BLK_DEV_DRBD)     += drbd.o
+CFLAGS_REMOVE_drbd_main.o += -mgeneral-regs-only
+CFLAGS_REMOVE_drbd_nl.o += -mgeneral-regs-only
+CFLAGS_REMOVE_drbd_receiver.o += -mgeneral-regs-only

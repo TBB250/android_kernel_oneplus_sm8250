@@ -97,3 +97,4 @@ obj-y					+= meson/
 obj-y                                   += msm/
 obj-y					+= cros-ec-cec/
 obj-y					+= msm/
+CFLAGS_REMOVE_rcar_fdp1.o += -mgeneral-regs-only

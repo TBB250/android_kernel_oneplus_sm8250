@@ -35,3 +35,6 @@ obj-y				+= controller/
 obj-y				+= switch/
 
 ccflags-$(CONFIG_PCI_DEBUG) := -DDEBUG
+CFLAGS_REMOVE_access.o += -mgeneral-regs-only
+CFLAGS_REMOVE_quirks.o += -mgeneral-regs-only
+CFLAGS_REMOVE_setup-bus.o += -mgeneral-regs-only

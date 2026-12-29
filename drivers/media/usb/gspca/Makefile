@@ -98,3 +98,6 @@ gspca_zc3xx-objs    := zc3xx.o
 obj-$(CONFIG_USB_M5602)   += m5602/
 obj-$(CONFIG_USB_STV06XX) += stv06xx/
 obj-$(CONFIG_USB_GL860)   += gl860/
+CFLAGS_REMOVE_spca561.o += -mgeneral-regs-only
+CFLAGS_REMOVE_ov519.o += -mgeneral-regs-only
+CFLAGS_REMOVE_cpia1.o += -mgeneral-regs-only

@@ -6,3 +6,4 @@ intelfb-$(CONFIG_FB_INTEL_I2C) += intelfb_i2c.o
 intelfb-objs := $(intelfb-y)
 
 ccflags-$(CONFIG_FB_INTEL_DEBUG) := -DDEBUG -DREGDUMP
+CFLAGS_REMOVE_intelfbhw.o += -mgeneral-regs-only

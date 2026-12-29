@@ -50,3 +50,5 @@ modules_install:
 
 clean:
 	$(MAKE) -C $(KERNEL_SRC) M=$(PWD) clean
+CFLAGS_REMOVE_DWC_ETH_QOS_drv.o += -mgeneral-regs-only
+CFLAGS_REMOVE_DWC_ETH_QOS_dev.o += -mgeneral-regs-only

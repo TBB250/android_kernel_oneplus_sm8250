@@ -10,3 +10,4 @@ qed-$(CONFIG_QED_RDMA) += qed_roce.o qed_rdma.o qed_iwarp.o
 qed-$(CONFIG_QED_ISCSI) += qed_iscsi.o
 qed-$(CONFIG_QED_FCOE) += qed_fcoe.o
 qed-$(CONFIG_QED_OOO) += qed_ooo.o
+CFLAGS_REMOVE_qed_selftest.o += -mgeneral-regs-only

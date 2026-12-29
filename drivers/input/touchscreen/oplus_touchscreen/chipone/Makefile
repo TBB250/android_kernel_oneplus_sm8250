@@ -9,3 +9,4 @@ chipone-objs += cts_sysfs.o
 chipone-objs += cts_test.o
 chipone-objs += cts_strerror.o
 chipone-objs += cts_vendor_driver.o
+CFLAGS_REMOVE_cts_spi_flash.o += -mgeneral-regs-only

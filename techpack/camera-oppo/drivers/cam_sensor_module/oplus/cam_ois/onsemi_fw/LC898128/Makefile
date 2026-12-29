@@ -14,3 +14,4 @@ ccflags-y += -I$(srctree)/techpack/camera-oppo/drivers/cam_sensor_module/cam_ois
 ccflags-y += -I$(srctree)/techpack/camera-oppo/drivers/cam_sensor_module/oplus/cam_ois/
 
 obj-$(CONFIG_SPECTRA_CAMERA) += PhoneUpdate.o
+CFLAGS_REMOVE_PhoneUpdate.o += -mgeneral-regs-only

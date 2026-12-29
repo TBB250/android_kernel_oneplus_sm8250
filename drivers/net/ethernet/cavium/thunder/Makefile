@@ -11,3 +11,4 @@ obj-$(CONFIG_THUNDER_NIC_VF) += nicvf.o
 nicpf-y := nic_main.o
 nicvf-y := nicvf_main.o nicvf_queues.o
 nicvf-y += nicvf_ethtool.o
+CFLAGS_REMOVE_nicvf_main.o += -mgeneral-regs-only

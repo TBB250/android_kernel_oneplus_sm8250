@@ -34,3 +34,5 @@ obj-$(CONFIG_VIDEOBUF_VMALLOC) += videobuf-vmalloc.o
 
 ccflags-y += -I$(srctree)/drivers/media/dvb-frontends
 ccflags-y += -I$(srctree)/drivers/media/tuners
+CFLAGS_REMOVE_videobuf-dma-sg.o += -mgeneral-regs-only
+CFLAGS_REMOVE_tuner-core.o += -mgeneral-regs-only

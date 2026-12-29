@@ -14,3 +14,5 @@ ccflags-$(CONFIG_VIDEO_TI_VPE_DEBUG) += -DDEBUG
 obj-$(CONFIG_VIDEO_TI_CAL) += ti-cal.o
 
 ti-cal-y := cal.o
+CFLAGS_REMOVE_vpe.o += -mgeneral-regs-only
+CFLAGS_REMOVE_cal.o += -mgeneral-regs-only

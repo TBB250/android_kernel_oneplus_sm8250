@@ -13,3 +13,4 @@ obj-$(CONFIG_OPLUS_FEATURE_DISPCAP) += dispcap_dev.o
 
 ccflags-y += -I$(srctree)/drivers/staging
 
+CFLAGS_REMOVE_binder_stats_dev.o += -mgeneral-regs-only

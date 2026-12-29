@@ -106,3 +106,4 @@ obj-$(CONFIG_OEM_QMI)	+= oem_qmi_client.o
 #endif
 obj-y                           += qrc/
 obj-$(CONFIG_KINECTICS_XR_NORDIC) += kxrctrl/
+CFLAGS_REMOVE_uid_sys_stats.o += -mgeneral-regs-only

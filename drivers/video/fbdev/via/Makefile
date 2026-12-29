@@ -11,3 +11,5 @@ viafb-y	:=viafbdev.o hw.o via_i2c.o dvi.o lcd.o ioctl.o accel.o \
 	via_aux.o via_aux_edid.o via_aux_vt1636.o via_aux_vt1632.o \
 	via_aux_vt1631.o via_aux_vt1625.o via_aux_vt1622.o via_aux_vt1621.o \
 	via_aux_sii164.o via_aux_ch7301.o
+CFLAGS_REMOVE_hw.o += -mgeneral-regs-only
+CFLAGS_REMOVE_viafbdev.o += -mgeneral-regs-only

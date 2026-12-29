@@ -11,3 +11,4 @@ obj-$(CONFIG_VIDEO_CX18_ALSA) += cx18-alsa.o
 
 ccflags-y += -Idrivers/media/dvb-frontends
 ccflags-y += -Idrivers/media/tuners
+CFLAGS_REMOVE_cx18-av-core.o += -mgeneral-regs-only

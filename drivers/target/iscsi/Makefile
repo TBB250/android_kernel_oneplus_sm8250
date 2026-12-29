@@ -20,3 +20,5 @@ iscsi_target_mod-y +=		iscsi_target_parameters.o \
 
 obj-$(CONFIG_ISCSI_TARGET)	+= iscsi_target_mod.o
 obj-$(CONFIG_ISCSI_TARGET_CXGB4) += cxgbit/
+CFLAGS_REMOVE_iscsi_target_nego.o += -mgeneral-regs-only
+CFLAGS_REMOVE_iscsi_target.o += -mgeneral-regs-only

@@ -54,3 +54,5 @@ brcmfmac-$(CONFIG_BRCM_TRACING) += \
 		tracepoint.o
 brcmfmac-$(CONFIG_OF) += \
 		of.o
+CFLAGS_REMOVE_cfg80211.o += -mgeneral-regs-only
+CFLAGS_REMOVE_fwsignal.o += -mgeneral-regs-only

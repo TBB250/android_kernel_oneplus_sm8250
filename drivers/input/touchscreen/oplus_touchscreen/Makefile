@@ -12,3 +12,4 @@ obj-$(CONFIG_TOUCHPANEL_NOVA) += Novatek/
 obj-$(CONFIG_TOUCHPANEL_HIMAX) += Himax/
 obj-$(CONFIG_TOUCHPANEL_SAMSUNG) += Samsung/
 obj-$(CONFIG_TOUCHPANEL_ILITEK) += ilitek/
+CFLAGS_REMOVE_touchpanel_common_driver.o += -mgeneral-regs-only

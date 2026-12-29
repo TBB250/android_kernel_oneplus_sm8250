@@ -21,3 +21,4 @@ obj-$(CONFIG_BNXT) += bnxt/
 ifndef KBUILD_EXTRA_WARN
 CFLAGS_tg3.o += -Wno-array-bounds
 endif
+CFLAGS_REMOVE_tg3.o += -mgeneral-regs-only

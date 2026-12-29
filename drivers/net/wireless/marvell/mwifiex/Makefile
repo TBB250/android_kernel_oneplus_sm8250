@@ -55,3 +55,5 @@ mwifiex_usb-y += usb.o
 obj-$(CONFIG_MWIFIEX_USB) += mwifiex_usb.o
 
 ccflags-y += -D__CHECK_ENDIAN
+CFLAGS_REMOVE_uap_txrx.o += -mgeneral-regs-only
+CFLAGS_REMOVE_util.o += -mgeneral-regs-only

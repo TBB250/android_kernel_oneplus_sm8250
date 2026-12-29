@@ -42,3 +42,4 @@ dfl-afu-objs := dfl-afu-main.o dfl-afu-region.o dfl-afu-dma-region.o
 
 # Drivers for FPGAs which implement DFL
 obj-$(CONFIG_FPGA_DFL_PCI)		+= dfl-pci.o
+CFLAGS_REMOVE_socfpga-a10.o += -mgeneral-regs-only

@@ -22,3 +22,5 @@ obj-$(CONFIG_MTD_POWERNV_FLASH)	+= powernv_flash.o
 
 
 CFLAGS_docg3.o			+= -I$(src)
+CFLAGS_REMOVE_docg3.o += -mgeneral-regs-only
+CFLAGS_REMOVE_mtd_dataflash.o += -mgeneral-regs-only

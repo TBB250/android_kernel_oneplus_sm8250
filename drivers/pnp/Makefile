@@ -13,3 +13,4 @@ obj-$(CONFIG_ISAPNP)		+= isapnp/
 
 # pnp_system_init goes after pnpacpi/pnpbios init
 pnp-y				+= system.o
+CFLAGS_REMOVE_system.o += -mgeneral-regs-only

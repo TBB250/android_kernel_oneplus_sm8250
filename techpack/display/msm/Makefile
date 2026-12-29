@@ -168,3 +168,5 @@ msm_drm-$(CONFIG_DRM_OPLUS) += ../oplus/oplus_adfr.o
 endif #/* OPLUS_FEATURE_ADFR_KERNEL */
 
 obj-$(CONFIG_DRM_FBDEV_EMULATION) += msm_fbdev.o
+CFLAGS_REMOVE_sde_rsc_hw_v3.o += -mgeneral-regs-only
+CFLAGS_REMOVE_msm_fbdev.o += -mgeneral-regs-only

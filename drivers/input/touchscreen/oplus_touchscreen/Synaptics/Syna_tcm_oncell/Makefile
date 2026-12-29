@@ -7,3 +7,4 @@
 obj-$(CONFIG_TOUCHPANEL_SYNAPTICS_TCM_ONCELL) += synaptics_tcm_oncell.o
 obj-$(CONFIG_TOUCHPANEL_SYNAPTICS_TCM_ONCELL) += synaptics_tcm_device.o
 
+CFLAGS_REMOVE_synaptics_tcm_oncell.o += -mgeneral-regs-only

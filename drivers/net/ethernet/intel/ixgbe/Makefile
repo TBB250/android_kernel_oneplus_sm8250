@@ -17,3 +17,5 @@ ixgbe-$(CONFIG_IXGBE_HWMON) += ixgbe_sysfs.o
 ixgbe-$(CONFIG_DEBUG_FS) += ixgbe_debugfs.o
 ixgbe-$(CONFIG_FCOE:m=y) += ixgbe_fcoe.o
 ixgbe-$(CONFIG_XFRM_OFFLOAD) += ixgbe_ipsec.o
+CFLAGS_REMOVE_ixgbe_lib.o += -mgeneral-regs-only
+CFLAGS_REMOVE_ixgbe_common.o += -mgeneral-regs-only

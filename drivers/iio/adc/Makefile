@@ -89,3 +89,6 @@ obj-$(CONFIG_VIPERBOARD_ADC) += viperboard_adc.o
 xilinx-xadc-y := xilinx-xadc-core.o xilinx-xadc-events.o
 obj-$(CONFIG_XILINX_XADC) += xilinx-xadc.o
 obj-$(CONFIG_SD_ADC_MODULATOR) += sd_adc_modulator.o
+CFLAGS_REMOVE_at91-sama5d2_adc.o += -mgeneral-regs-only
+CFLAGS_REMOVE_qcom-spmi-iadc.o += -mgeneral-regs-only
+CFLAGS_REMOVE_hx711.o += -mgeneral-regs-only

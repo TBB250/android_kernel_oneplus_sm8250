@@ -191,3 +191,18 @@ endif
 i915-y += intel_lpe_audio.o
 
 obj-$(CONFIG_DRM_I915) += i915.o
+CFLAGS_REMOVE_intel_pm.o += -mgeneral-regs-only
+CFLAGS_REMOVE_i915_irq.o += -mgeneral-regs-only
+CFLAGS_REMOVE_i915_gem.o += -mgeneral-regs-only
+CFLAGS_REMOVE_i915_gem_gtt.o += -mgeneral-regs-only
+CFLAGS_REMOVE_i915_gem_userptr.o += -mgeneral-regs-only
+CFLAGS_REMOVE_vlv_dsi_pll.o += -mgeneral-regs-only
+CFLAGS_REMOVE_intel_breadcrumbs.o += -mgeneral-regs-only
+CFLAGS_REMOVE_i915_request.o += -mgeneral-regs-only
+CFLAGS_REMOVE_intel_ringbuffer.o += -mgeneral-regs-only
+CFLAGS_REMOVE_intel_display.o += -mgeneral-regs-only
+CFLAGS_REMOVE_intel_sideband.o += -mgeneral-regs-only
+CFLAGS_REMOVE_i915_pmu.o += -mgeneral-regs-only
+CFLAGS_REMOVE_intel_tv.o += -mgeneral-regs-only
+CFLAGS_REMOVE_intel_overlay.o += -mgeneral-regs-only
+CFLAGS_REMOVE_intel_lrc.o += -mgeneral-regs-only

@@ -47,3 +47,4 @@ ath6kl_usb-y += usb.o
 
 # for tracing framework to find trace.h
 CFLAGS_trace.o := -I$(src)
+CFLAGS_REMOVE_htc_pipe.o += -mgeneral-regs-only

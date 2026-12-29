@@ -101,3 +101,10 @@ endif
 
 obj-$(CONFIG_MMC_SDHCI_XENON)	+= sdhci-xenon-driver.o
 sdhci-xenon-driver-y		+= sdhci-xenon.o sdhci-xenon-phy.o
+CFLAGS_REMOVE_sdhci-msm.o += -mgeneral-regs-only
+CFLAGS_REMOVE_dw_mmc-rockchip.o += -mgeneral-regs-only
+CFLAGS_REMOVE_mmci.o += -mgeneral-regs-only
+CFLAGS_REMOVE_tmio_mmc_core.o += -mgeneral-regs-only
+CFLAGS_REMOVE_dw_mmc-exynos.o += -mgeneral-regs-only
+CFLAGS_REMOVE_mtk-sd.o += -mgeneral-regs-only
+CFLAGS_REMOVE_sunxi-mmc.o += -mgeneral-regs-only

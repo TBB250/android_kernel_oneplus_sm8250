@@ -182,3 +182,5 @@ obj-$(CONFIG_PMBUS)		+= pmbus/
 
 ccflags-$(CONFIG_HWMON_DEBUG_CHIP) := -DDEBUG
 
+CFLAGS_REMOVE_aspeed-pwm-tacho.o += -mgeneral-regs-only
+CFLAGS_REMOVE_via686a.o += -mgeneral-regs-only

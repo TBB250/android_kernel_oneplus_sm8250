@@ -20,3 +20,6 @@ obj-$(CONFIG_PARPORT_SUNBPP)	+= parport_sunbpp.o
 obj-$(CONFIG_PARPORT_GSC)	+= parport_gsc.o
 obj-$(CONFIG_PARPORT_AX88796)	+= parport_ax88796.o
 obj-$(CONFIG_PARPORT_IP32)	+= parport_ip32.o
+CFLAGS_REMOVE_parport_pc.o += -mgeneral-regs-only
+CFLAGS_REMOVE_parport_gsc.o += -mgeneral-regs-only
+CFLAGS_REMOVE_parport_ip32.o += -mgeneral-regs-only

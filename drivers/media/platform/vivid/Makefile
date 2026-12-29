@@ -9,3 +9,4 @@ ifeq ($(CONFIG_VIDEO_VIVID_CEC),y)
 endif
 
 obj-$(CONFIG_VIDEO_VIVID) += vivid.o
+CFLAGS_REMOVE_vivid-sdr-cap.o += -mgeneral-regs-only

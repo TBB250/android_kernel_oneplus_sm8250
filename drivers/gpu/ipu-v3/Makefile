@@ -8,3 +8,6 @@ imx-ipu-v3-objs := ipu-common.o ipu-cpmem.o ipu-csi.o ipu-dc.o ipu-di.o \
 ifdef CONFIG_DRM
 	imx-ipu-v3-objs += ipu-pre.o ipu-prg.o
 endif
+CFLAGS_REMOVE_ipu-common.o += -mgeneral-regs-only
+CFLAGS_REMOVE_ipu-image-convert.o += -mgeneral-regs-only
+CFLAGS_REMOVE_ipu-prg.o += -mgeneral-regs-only

@@ -6,3 +6,4 @@ btcoexist-objs :=				\
 			rtl_btc.o
 
 obj-$(CONFIG_RTLBTCOEXIST) += btcoexist.o
+CFLAGS_REMOVE_halbtcoutsrc.o += -mgeneral-regs-only

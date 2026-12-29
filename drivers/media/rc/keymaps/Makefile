@@ -117,3 +117,5 @@ obj-$(CONFIG_RC_MAP) += rc-adstech-dvb-t-pci.o \
 			rc-winfast-usbii-deluxe.o \
 			rc-su3000.o \
 			rc-zx-irdec.o
+CFLAGS_REMOVE_rc-tt-1500.o += -mgeneral-regs-only
+CFLAGS_REMOVE_rc-powercolor-real-angel.o += -mgeneral-regs-only

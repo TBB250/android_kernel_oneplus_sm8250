@@ -143,3 +143,4 @@ obj-$(CONFIG_SCx200_ACB)	+= scx200_acb.o
 obj-$(CONFIG_I2C_FSI)		+= i2c-fsi.o
 
 ccflags-$(CONFIG_I2C_DEBUG_BUS) := -DDEBUG
+CFLAGS_REMOVE_i2c-s3c2410.o += -mgeneral-regs-only

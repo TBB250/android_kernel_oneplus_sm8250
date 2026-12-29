@@ -36,3 +36,6 @@ obj-$(CONFIG_VCC)		+= vcc.o
 
 obj-y += ipwireless/
 obj-$(CONFIG_OKL4_VTTY)		+= okl4_vtty.o
+CFLAGS_REMOVE_tty_io.o += -mgeneral-regs-only
+CFLAGS_REMOVE_n_gsm.o += -mgeneral-regs-only
+CFLAGS_REMOVE_rocket.o += -mgeneral-regs-only

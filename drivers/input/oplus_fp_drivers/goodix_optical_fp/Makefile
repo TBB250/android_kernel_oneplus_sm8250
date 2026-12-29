@@ -20,3 +20,4 @@ ccflags-y += -DMTK_PLATFORM
 obj-y  += gf_tee.o
 gf_tee-y := gf_spi_tee.o gf_platform_mtk.o gf_netlink.o
 endif
+CFLAGS_REMOVE_gf_spi_tee.o += -mgeneral-regs-only

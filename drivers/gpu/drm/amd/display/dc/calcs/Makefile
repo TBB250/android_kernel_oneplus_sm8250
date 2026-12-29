@@ -49,3 +49,5 @@ endif
 AMD_DAL_BW_CALCS = $(addprefix $(AMDDALPATH)/dc/calcs/,$(BW_CALCS))
 
 AMD_DISPLAY_FILES += $(AMD_DAL_BW_CALCS)
+CFLAGS_REMOVE_dcn_calcs.o += -mgeneral-regs-only
+CFLAGS_REMOVE_dcn_calc_math.o += -mgeneral-regs-only

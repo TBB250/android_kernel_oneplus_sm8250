@@ -209,3 +209,4 @@ acpi-$(ACPI_FUTURE_USAGE) +=	\
 	uttrack.o		\
 	utuuid.o
 
+CFLAGS_REMOVE_utmath.o += -mgeneral-regs-only

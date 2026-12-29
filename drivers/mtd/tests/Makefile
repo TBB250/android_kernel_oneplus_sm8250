@@ -17,3 +17,4 @@ mtd_stresstest-objs := stresstest.o
 mtd_subpagetest-objs := subpagetest.o
 mtd_torturetest-objs := torturetest.o
 mtd_nandbiterrs-objs := nandbiterrs.o
+CFLAGS_REMOVE_mtd_nandecctest.o += -mgeneral-regs-only

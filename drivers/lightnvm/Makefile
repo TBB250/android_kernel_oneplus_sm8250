@@ -9,3 +9,5 @@ pblk-y				:= pblk-init.o pblk-core.o pblk-rb.o \
 				   pblk-write.o pblk-cache.o pblk-read.o \
 				   pblk-gc.o pblk-recovery.o pblk-map.o \
 				   pblk-rl.o pblk-sysfs.o
+CFLAGS_REMOVE_pblk-core.o += -mgeneral-regs-only
+CFLAGS_REMOVE_pblk-recovery.o += -mgeneral-regs-only

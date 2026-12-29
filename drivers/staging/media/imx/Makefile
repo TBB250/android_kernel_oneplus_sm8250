@@ -11,3 +11,6 @@ obj-$(CONFIG_VIDEO_IMX_MEDIA) += imx-media-ic.o
 
 obj-$(CONFIG_VIDEO_IMX_CSI) += imx-media-csi.o
 obj-$(CONFIG_VIDEO_IMX_CSI) += imx6-mipi-csi2.o
+CFLAGS_REMOVE_imx-media-vdic.o += -mgeneral-regs-only
+CFLAGS_REMOVE_imx-media-csi.o += -mgeneral-regs-only
+CFLAGS_REMOVE_imx-ic-prpencvf.o += -mgeneral-regs-only

@@ -17,3 +17,4 @@ obj-$(CONFIG_MSM_VIDC_3X_V4L2) := 	msm_v4l2_vidc.o \
 obj-$(CONFIG_MSM_VIDC_3X_V4L2) += governors/
 
 obj-$(CONFIG_MSM_VIDC_VMEM) += vmem/
+CFLAGS_REMOVE_venus_hfi.o += -mgeneral-regs-only

@@ -132,3 +132,5 @@ obj-$(CONFIG_DVB_HELENE) += helene.o
 obj-$(CONFIG_DVB_ZD1301_DEMOD) += zd1301_demod.o
 obj-$(CONFIG_DVB_CXD2099) += cxd2099.o
 obj-$(CONFIG_DVB_CXD2880) += cxd2880/
+CFLAGS_REMOVE_tc90522.o += -mgeneral-regs-only
+CFLAGS_REMOVE_mb86a20s.o += -mgeneral-regs-only

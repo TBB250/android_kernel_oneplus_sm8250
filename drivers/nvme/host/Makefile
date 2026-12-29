@@ -21,3 +21,4 @@ nvme-fabrics-y				+= fabrics.o
 nvme-rdma-y				+= rdma.o
 
 nvme-fc-y				+= fc.o
+CFLAGS_REMOVE_multipath.o += -mgeneral-regs-only

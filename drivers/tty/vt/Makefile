@@ -31,3 +31,4 @@ $(obj)/defkeymap.c: $(obj)/%.c: $(src)/%.map
 	loadkeys --mktable $< > $@
 
 endif
+CFLAGS_REMOVE_vt.o += -mgeneral-regs-only

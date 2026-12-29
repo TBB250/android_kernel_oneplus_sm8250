@@ -5,3 +5,4 @@
 
 obj-$(CONFIG_EARLY_PRINTK_DBGP) += ehci-dbgp.o
 obj-$(CONFIG_EARLY_PRINTK_USB_XDBC) += xhci-dbc.o
+CFLAGS_REMOVE_ehci-dbgp.o += -mgeneral-regs-only

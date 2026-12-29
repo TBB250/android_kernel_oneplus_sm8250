@@ -65,3 +65,4 @@ obj-$(CONFIG_ARCH_VT8500)	+= vt8500/
 obj-y				+= mediatek/
 obj-$(CONFIG_PINCTRL_ZX)	+= zte/
 obj-y				+= cirrus/
+CFLAGS_REMOVE_pinctrl-sx150x.o += -mgeneral-regs-only

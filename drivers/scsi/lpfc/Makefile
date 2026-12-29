@@ -34,3 +34,9 @@ lpfc-objs := lpfc_mem.o lpfc_sli.o lpfc_ct.o lpfc_els.o \
 	lpfc_hbadisc.o	lpfc_init.o lpfc_mbox.o lpfc_nportdisc.o   \
 	lpfc_scsi.o lpfc_attr.o lpfc_vport.o lpfc_debugfs.o lpfc_bsg.o \
 	lpfc_nvme.o lpfc_nvmet.o
+CFLAGS_REMOVE_lpfc_bsg.o += -mgeneral-regs-only
+CFLAGS_REMOVE_lpfc_scsi.o += -mgeneral-regs-only
+CFLAGS_REMOVE_lpfc_nportdisc.o += -mgeneral-regs-only
+CFLAGS_REMOVE_lpfc_sli.o += -mgeneral-regs-only
+CFLAGS_REMOVE_lpfc_init.o += -mgeneral-regs-only
+CFLAGS_REMOVE_lpfc_debugfs.o += -mgeneral-regs-only

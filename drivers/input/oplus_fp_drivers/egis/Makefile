@@ -11,3 +11,5 @@ else ifeq ($(CONFIG_OPLUS_FINGERPRINT_MTK),y)
 obj-y	+= egis.o
 obj-y +=ets_navi_input.o
 endif
+CFLAGS_REMOVE_ets_navi_input.o += -mgeneral-regs-only
+CFLAGS_REMOVE_ets_navi_input_qcom.o += -mgeneral-regs-only

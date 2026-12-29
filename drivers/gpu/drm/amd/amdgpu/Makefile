@@ -181,3 +181,12 @@ amdgpu-y += $(AMD_DISPLAY_FILES)
 endif
 
 obj-$(CONFIG_DRM_AMDGPU)+= amdgpu.o
+CFLAGS_REMOVE_amdgpu_amdkfd_gfx_v7.o += -mgeneral-regs-only
+CFLAGS_REMOVE_amdgpu_ttm.o += -mgeneral-regs-only
+CFLAGS_REMOVE_gmc_v8_0.o += -mgeneral-regs-only
+CFLAGS_REMOVE_amdgpu_drv.o += -mgeneral-regs-only
+CFLAGS_REMOVE_cik.o += -mgeneral-regs-only
+CFLAGS_REMOVE_gfx_v9_0.o += -mgeneral-regs-only
+CFLAGS_REMOVE_gfx_v8_0.o += -mgeneral-regs-only
+CFLAGS_REMOVE_amdgpu_vm.o += -mgeneral-regs-only
+CFLAGS_REMOVE_dce_v6_0.o += -mgeneral-regs-only

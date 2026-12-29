@@ -145,3 +145,7 @@ obj-$(CONFIG_COMEDI_8255_SA)		+= 8255.o
 obj-$(CONFIG_COMEDI_AMPLC_DIO200)	+= amplc_dio200_common.o
 obj-$(CONFIG_COMEDI_AMPLC_PC236)	+= amplc_pc236_common.o
 obj-$(CONFIG_COMEDI_DAS08)		+= das08.o
+CFLAGS_REMOVE_adl_pci9118.o += -mgeneral-regs-only
+CFLAGS_REMOVE_addi_apci_3120.o += -mgeneral-regs-only
+CFLAGS_REMOVE_dac02.o += -mgeneral-regs-only
+CFLAGS_REMOVE_amplc_pci224.o += -mgeneral-regs-only

@@ -29,3 +29,4 @@ AMD_DAL_MOD_COLOR = $(addprefix $(AMDDALPATH)/modules/color/,$(MOD_COLOR))
 #$(info ************  DAL COLOR MODULE MAKEFILE ************)
 
 AMD_DISPLAY_FILES += $(AMD_DAL_MOD_COLOR)
+CFLAGS_REMOVE_color_gamma.o += -mgeneral-regs-only

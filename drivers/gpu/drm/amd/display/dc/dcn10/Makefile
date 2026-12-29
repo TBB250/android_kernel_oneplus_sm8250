@@ -31,3 +31,8 @@ DCN10 = dcn10_resource.o dcn10_ipp.o dcn10_hw_sequencer.o \
 AMD_DAL_DCN10 = $(addprefix $(AMDDALPATH)/dc/dcn10/,$(DCN10))
 
 AMD_DISPLAY_FILES += $(AMD_DAL_DCN10)
+CFLAGS_REMOVE_dcn10_dpp.o += -mgeneral-regs-only
+CFLAGS_REMOVE_dcn10_hubp.o += -mgeneral-regs-only
+CFLAGS_REMOVE_dcn10_stream_encoder.o += -mgeneral-regs-only
+CFLAGS_REMOVE_dcn10_dpp_cm.o += -mgeneral-regs-only
+CFLAGS_REMOVE_dcn10_link_encoder.o += -mgeneral-regs-only

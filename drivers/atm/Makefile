@@ -34,3 +34,5 @@ obj-$(CONFIG_ATM_HE)		+= he.o
 ifeq ($(CONFIG_ATM_HE_USE_SUNI),y)
   obj-$(CONFIG_ATM_HE)		+= suni.o
 endif
+CFLAGS_REMOVE_ambassador.o += -mgeneral-regs-only
+CFLAGS_REMOVE_eni.o += -mgeneral-regs-only

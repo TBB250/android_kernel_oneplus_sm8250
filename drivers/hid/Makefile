@@ -132,3 +132,7 @@ obj-$(CONFIG_I2C_HID)		+= i2c-hid/
 obj-$(CONFIG_INTEL_ISH_HID)	+= intel-ish-hid/
 
 obj-$(CONFIG_HID_QVR)		+= hid-qvr.o hid-trace.o
+CFLAGS_REMOVE_hid-sony.o += -mgeneral-regs-only
+CFLAGS_REMOVE_hid-magicmouse.o += -mgeneral-regs-only
+CFLAGS_REMOVE_hid-multitouch.o += -mgeneral-regs-only
+CFLAGS_REMOVE_hid-steam.o += -mgeneral-regs-only

@@ -19,3 +19,4 @@ msm-cvp-objs := msm_v4l2_cvp.o \
 				msm_cvp_dsp.o
 
 obj-$(CONFIG_MSM_CVP_V4L2) := msm-cvp.o
+CFLAGS_REMOVE_cvp_hfi.o += -mgeneral-regs-only

@@ -11,3 +11,4 @@ dm-persistent-data-objs := \
 	dm-btree.o \
 	dm-btree-remove.o \
 	dm-btree-spine.o
+CFLAGS_REMOVE_dm-space-map-common.o += -mgeneral-regs-only

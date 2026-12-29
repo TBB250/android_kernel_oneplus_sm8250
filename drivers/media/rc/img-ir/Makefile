@@ -12,3 +12,5 @@ img-ir-$(CONFIG_IR_IMG_RC6)	+= img-ir-rc6.o
 img-ir-objs			:= $(img-ir-y)
 
 obj-$(CONFIG_IR_IMG)		+= img-ir.o
+CFLAGS_REMOVE_img-ir-raw.o += -mgeneral-regs-only
+CFLAGS_REMOVE_img-ir-rc6.o += -mgeneral-regs-only

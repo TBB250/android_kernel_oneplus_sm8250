@@ -53,3 +53,4 @@ obj-$(CONFIG_HMC_DRV) += hmcdrv.o
 
 chkbss := sclp_early_core.o
 include $(srctree)/arch/s390/scripts/Makefile.chkbss
+CFLAGS_REMOVE_diag_ftp.o += -mgeneral-regs-only

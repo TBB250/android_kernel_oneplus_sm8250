@@ -296,3 +296,27 @@ else
 endif
 
 	obj-y   += oplus_short_ic.o
+CFLAGS_REMOVE_oplus_battery_msm7250_R.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_msm8250.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_sm7150_P.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_mtk6785R.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_bq25601d.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_msm8150Q.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_mtk6889R.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_msm7250_Q.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_mtk6885R.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_sdm845.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_mtk6781R.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_mtk6779R.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_mtk6873R.o += -mgeneral-regs-only
+CFLAGS_REMOVE_smb1351-charger.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_mtk6779.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_sgm41512_charger.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_mtk6779Q.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_mtk6893R.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_sy6974.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_mtk6853R.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_sdm670Q.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_sm6125P.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_mtk6877R.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_battery_mtk6833R.o += -mgeneral-regs-only

@@ -34,3 +34,6 @@ dce_clocks.o dce_opp.o dce_dmcu.o dce_abm.o dce_ipp.o dce_aux.o
 AMD_DAL_DCE = $(addprefix $(AMDDALPATH)/dc/dce/,$(DCE))
 
 AMD_DISPLAY_FILES += $(AMD_DAL_DCE)
+CFLAGS_REMOVE_dce_link_encoder.o += -mgeneral-regs-only
+CFLAGS_REMOVE_dce_mem_input.o += -mgeneral-regs-only
+CFLAGS_REMOVE_dce_stream_encoder.o += -mgeneral-regs-only

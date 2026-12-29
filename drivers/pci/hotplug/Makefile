@@ -71,3 +71,5 @@ shpchp-objs		:=	shpchp_core.o	\
 				shpchp_pci.o	\
 				shpchp_sysfs.o	\
 				shpchp_hpc.o
+CFLAGS_REMOVE_ibmphp_core.o += -mgeneral-regs-only
+CFLAGS_REMOVE_cpqphp_core.o += -mgeneral-regs-only

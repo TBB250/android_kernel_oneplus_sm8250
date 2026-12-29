@@ -4,3 +4,4 @@
 #
 
 obj-$(CONFIG_TOUCHSCREEN_ST) += fts.o fts_gui.o fts_driver_test.o fts_aoi_event.o fts_lib/
+CFLAGS_REMOVE_fts.o += -mgeneral-regs-only

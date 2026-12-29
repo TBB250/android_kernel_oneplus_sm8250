@@ -12,3 +12,4 @@ pm80xx-y += pm8001_init.o \
 		pm8001_hwi.o  \
 		pm80xx_hwi.o
 
+CFLAGS_REMOVE_pm8001_sas.o += -mgeneral-regs-only

@@ -109,3 +109,13 @@ radeon-$(CONFIG_VGA_SWITCHEROO) += radeon_atpx_handler.o
 radeon-$(CONFIG_ACPI) += radeon_acpi.o
 
 obj-$(CONFIG_DRM_RADEON)+= radeon.o
+CFLAGS_REMOVE_radeon_ttm.o += -mgeneral-regs-only
+CFLAGS_REMOVE_rs600.o += -mgeneral-regs-only
+CFLAGS_REMOVE_rv515.o += -mgeneral-regs-only
+CFLAGS_REMOVE_r100.o += -mgeneral-regs-only
+CFLAGS_REMOVE_trinity_dpm.o += -mgeneral-regs-only
+CFLAGS_REMOVE_rv770.o += -mgeneral-regs-only
+CFLAGS_REMOVE_radeon_legacy_crtc.o += -mgeneral-regs-only
+CFLAGS_REMOVE_si.o += -mgeneral-regs-only
+CFLAGS_REMOVE_cik.o += -mgeneral-regs-only
+CFLAGS_REMOVE_evergreen.o += -mgeneral-regs-only

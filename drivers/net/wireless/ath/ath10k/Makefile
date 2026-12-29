@@ -40,3 +40,4 @@ ath10k_snoc-y += snoc.o
 
 # for tracing framework to find trace.h
 CFLAGS_trace.o := -I$(src)
+CFLAGS_REMOVE_core.o += -mgeneral-regs-only

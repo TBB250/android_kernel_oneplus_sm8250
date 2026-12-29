@@ -14,3 +14,5 @@ radeonfb-$(CONFIG_FB_RADEON_I2C)	+= radeon_i2c.o
 radeonfb-$(CONFIG_FB_RADEON_BACKLIGHT)	+= radeon_backlight.o
 radeonfb-objs			:= $(radeonfb-y)
 
+CFLAGS_REMOVE_atyfb_base.o += -mgeneral-regs-only
+CFLAGS_REMOVE_radeon_accel.o += -mgeneral-regs-only

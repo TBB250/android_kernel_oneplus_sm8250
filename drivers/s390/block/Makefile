@@ -21,3 +21,4 @@ obj-$(CONFIG_DCSSBLK) += dcssblk.o
 
 scm_block-objs := scm_drv.o scm_blk.o
 obj-$(CONFIG_SCM_BLOCK) += scm_block.o
+CFLAGS_REMOVE_dasd_3990_erp.o += -mgeneral-regs-only

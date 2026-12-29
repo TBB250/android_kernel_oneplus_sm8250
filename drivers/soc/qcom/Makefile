@@ -119,3 +119,5 @@ obj-$(CONFIG_QTI_HW_KEY_MANAGER) += hwkm_qti.o
 hwkm_qti-y += hwkm.o
 obj-$(CONFIG_MSM_BAM_DMUX) += bam_dmux.o
 obj-y += serial_num.o
+CFLAGS_REMOVE_ramdump.o += -mgeneral-regs-only
+CFLAGS_REMOVE_jtagv8.o += -mgeneral-regs-only

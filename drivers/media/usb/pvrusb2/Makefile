@@ -19,3 +19,4 @@ obj-$(CONFIG_VIDEO_PVRUSB2) += pvrusb2.o
 
 ccflags-y += -Idrivers/media/tuners
 ccflags-y += -Idrivers/media/dvb-frontends
+CFLAGS_REMOVE_pvrusb2-io.o += -mgeneral-regs-only

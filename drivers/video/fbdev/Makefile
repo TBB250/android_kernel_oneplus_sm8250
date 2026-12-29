@@ -145,3 +145,11 @@ obj-$(CONFIG_FB_SIMPLE)           += simplefb.o
 
 # the test framebuffer is last
 obj-$(CONFIG_FB_VIRTUAL)          += vfb.o
+CFLAGS_REMOVE_atafb.o += -mgeneral-regs-only
+CFLAGS_REMOVE_tridentfb.o += -mgeneral-regs-only
+CFLAGS_REMOVE_hyperv_fb.o += -mgeneral-regs-only
+CFLAGS_REMOVE_cirrusfb.o += -mgeneral-regs-only
+CFLAGS_REMOVE_sh_mobile_lcdcfb.o += -mgeneral-regs-only
+CFLAGS_REMOVE_stifb.o += -mgeneral-regs-only
+CFLAGS_REMOVE_amifb.o += -mgeneral-regs-only
+CFLAGS_REMOVE_pxafb.o += -mgeneral-regs-only

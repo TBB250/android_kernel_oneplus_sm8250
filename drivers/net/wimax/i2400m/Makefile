@@ -21,3 +21,5 @@ i2400m-usb-y :=			\
 	usb-tx.o		\
 	usb-rx.o		\
 	usb.o
+CFLAGS_REMOVE_usb-rx.o += -mgeneral-regs-only
+CFLAGS_REMOVE_control.o += -mgeneral-regs-only

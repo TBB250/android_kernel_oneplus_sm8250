@@ -123,3 +123,5 @@ video-objs			+= acpi_video.o video_detect.o
 obj-y				+= dptf/
 
 obj-$(CONFIG_ARM64)		+= arm64/
+CFLAGS_REMOVE_acpi_video.o += -mgeneral-regs-only
+CFLAGS_REMOVE_processor_perflib.o += -mgeneral-regs-only

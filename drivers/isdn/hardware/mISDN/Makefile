@@ -15,3 +15,5 @@ obj-$(CONFIG_MISDN_NETJET) += netjet.o
 # chip modules
 obj-$(CONFIG_MISDN_IPAC) += mISDNipac.o
 obj-$(CONFIG_MISDN_ISAR) += mISDNisar.o
+CFLAGS_REMOVE_hfcmulti.o += -mgeneral-regs-only
+CFLAGS_REMOVE_netjet.o += -mgeneral-regs-only

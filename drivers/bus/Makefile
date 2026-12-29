@@ -33,3 +33,4 @@ obj-$(CONFIG_VEXPRESS_CONFIG)	+= vexpress-config.o
 
 obj-$(CONFIG_DA8XX_MSTPRI)	+= da8xx-mstpri.o
 obj-$(CONFIG_MHI_BUS) += mhi/
+CFLAGS_REMOVE_hisi_lpc.o += -mgeneral-regs-only

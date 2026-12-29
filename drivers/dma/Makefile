@@ -78,3 +78,7 @@ obj-y += mediatek/
 obj-y += qcom/
 obj-y += ti/
 obj-y += xilinx/
+CFLAGS_REMOVE_xgene-dma.o += -mgeneral-regs-only
+CFLAGS_REMOVE_stm32-dma.o += -mgeneral-regs-only
+CFLAGS_REMOVE_at_xdmac.o += -mgeneral-regs-only
+CFLAGS_REMOVE_ste_dma40.o += -mgeneral-regs-only

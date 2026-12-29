@@ -19,3 +19,4 @@ scif-objs += scif_fence.o
 scif-objs += scif_mmap.o
 scif-objs += scif_rma.o
 scif-objs += scif_rma_list.o
+CFLAGS_REMOVE_scif_dma.o += -mgeneral-regs-only

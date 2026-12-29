@@ -30,3 +30,5 @@ speakup-y := \
 	synth.o \
 	thread.o \
 	varhandlers.o
+CFLAGS_REMOVE_main.o += -mgeneral-regs-only
+CFLAGS_REMOVE_i18n.o += -mgeneral-regs-only

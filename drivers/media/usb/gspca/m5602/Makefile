@@ -10,3 +10,4 @@ gspca_m5602-objs := m5602_core.o \
 		    m5602_s5k4aa.o
 
 ccflags-y += -I$(srctree)/drivers/media/usb/gspca
+CFLAGS_REMOVE_m5602_ov9650.o += -mgeneral-regs-only

@@ -85,3 +85,6 @@ obj-$(CONFIG_STE10XP)		+= ste10Xp.o
 obj-$(CONFIG_TERANETICS_PHY)	+= teranetics.o
 obj-$(CONFIG_VITESSE_PHY)	+= vitesse.o
 obj-$(CONFIG_XILINX_GMII2RGMII) += xilinx_gmii2rgmii.o
+CFLAGS_REMOVE_phy_device.o += -mgeneral-regs-only
+CFLAGS_REMOVE_phy-c45.o += -mgeneral-regs-only
+CFLAGS_REMOVE_sfp.o += -mgeneral-regs-only

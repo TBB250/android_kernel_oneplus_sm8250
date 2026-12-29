@@ -21,3 +21,4 @@ mediatek-drm-hdmi-objs := mtk_cec.o \
 			  mtk_mt8173_hdmi_phy.o
 
 obj-$(CONFIG_DRM_MEDIATEK_HDMI) += mediatek-drm-hdmi.o
+CFLAGS_REMOVE_mtk_hdmi.o += -mgeneral-regs-only

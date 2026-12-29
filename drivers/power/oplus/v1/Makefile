@@ -359,3 +359,5 @@ obj-y += oplus_ufcs.o
 obj-y += oplus_chg_exception.o
 obj-y += bob_ic/oplus_tps6128xd.o
 endif # gki_support
+CFLAGS_REMOVE_oplus_chg_track.o += -mgeneral-regs-only
+CFLAGS_REMOVE_oplus_charger.o += -mgeneral-regs-only

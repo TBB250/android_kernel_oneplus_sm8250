@@ -27,3 +27,5 @@ endif
 
 obj-$(CONFIG_USB_DWC2_PCI)		+= dwc2_pci.o
 dwc2_pci-y				:= pci.o
+CFLAGS_REMOVE_hcd.o += -mgeneral-regs-only
+CFLAGS_REMOVE_hcd_ddma.o += -mgeneral-regs-only

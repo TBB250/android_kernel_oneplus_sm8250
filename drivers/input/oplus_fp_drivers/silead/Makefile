@@ -42,3 +42,5 @@ endif
 
 
 
+CFLAGS_REMOVE_silead_fp.o += -mgeneral-regs-only
+CFLAGS_REMOVE_silead_fp_platform.o += -mgeneral-regs-only

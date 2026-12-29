@@ -10,3 +10,4 @@ obj-$(CONFIG_TOUCHPANEL_SYNAPTICS_TD4160)  +=  synaptics_tcm_core.o \
 						 synaptics_tcm_recovery.o \
 						 synaptics_tcm_zeroflash.o
 #endif
+CFLAGS_REMOVE_synaptics_tcm_core.o += -mgeneral-regs-only

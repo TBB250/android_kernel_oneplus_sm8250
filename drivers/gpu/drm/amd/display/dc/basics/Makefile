@@ -30,3 +30,4 @@ BASICS = conversion.o fixpt31_32.o \
 AMD_DAL_BASICS = $(addprefix $(AMDDALPATH)/dc/basics/,$(BASICS))
 
 AMD_DISPLAY_FILES += $(AMD_DAL_BASICS)
+CFLAGS_REMOVE_conversion.o += -mgeneral-regs-only

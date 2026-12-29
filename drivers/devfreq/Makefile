@@ -28,3 +28,4 @@ obj-$(CONFIG_DEVFREQ_GOV_STATICMAP)	+= governor_staticmap.o
 
 # DEVFREQ Event Drivers
 obj-$(CONFIG_PM_DEVFREQ_EVENT)		+= event/
+CFLAGS_REMOVE_governor_bw_hwmon.o += -mgeneral-regs-only

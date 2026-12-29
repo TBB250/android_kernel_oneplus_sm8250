@@ -59,3 +59,5 @@ $(obj)/wanxlfw.inc:	$(src)/wanxlfw.S
 	$(call if_changed_dep,build_wanxlfw)
 targets += wanxlfw.inc
 endif
+CFLAGS_REMOVE_z85230.o += -mgeneral-regs-only
+CFLAGS_REMOVE_sbni.o += -mgeneral-regs-only

@@ -110,3 +110,7 @@ obj-$(CONFIG_VIDEO_IMX258)	+= imx258.o
 obj-$(CONFIG_VIDEO_IMX274)	+= imx274.o
 
 obj-$(CONFIG_SDR_MAX2175) += max2175.o
+CFLAGS_REMOVE_imx274.o += -mgeneral-regs-only
+CFLAGS_REMOVE_ov13858.o += -mgeneral-regs-only
+CFLAGS_REMOVE_ov9650.o += -mgeneral-regs-only
+CFLAGS_REMOVE_imx258.o += -mgeneral-regs-only

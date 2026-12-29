@@ -118,3 +118,6 @@ obj-$(CONFIG_TOUCHSCREEN_SYNAPTICS_DSX) += synaptics_dsx/
 obj-$(CONFIG_TOUCHSCREEN_SYNAPTICS_TCM)	+= synaptics_tcm/
 obj-$(CONFIG_TOUCHSCREEN_FTS)	+= focaltech_touch/
 #obj-$(CONFIG_TOUCHSCREEN_NT36XXX)	+= nt36xxx/
+CFLAGS_REMOVE_s6sy761.o += -mgeneral-regs-only
+CFLAGS_REMOVE_hideep.o += -mgeneral-regs-only
+CFLAGS_REMOVE_sur40.o += -mgeneral-regs-only

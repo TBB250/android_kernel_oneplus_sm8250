@@ -11,3 +11,4 @@ iwlmvm-y += tof.o
 iwlmvm-$(CONFIG_PM) += d3.o
 
 ccflags-y += -I$(src)/../
+CFLAGS_REMOVE_mac80211.o += -mgeneral-regs-only

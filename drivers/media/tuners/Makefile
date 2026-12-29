@@ -46,3 +46,5 @@ obj-$(CONFIG_MEDIA_TUNER_M88RS6000T) += m88rs6000t.o
 obj-$(CONFIG_MEDIA_TUNER_TDA18250) += tda18250.o
 
 ccflags-y += -I$(srctree)/drivers/media/dvb-frontends
+CFLAGS_REMOVE_tuner-types.o += -mgeneral-regs-only
+CFLAGS_REMOVE_mxl301rf.o += -mgeneral-regs-only

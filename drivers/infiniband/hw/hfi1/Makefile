@@ -28,3 +28,4 @@ CFLAGS_trace.o = -I$(src)
 ifdef MVERSION
 CFLAGS_driver.o = -DHFI_DRIVER_VERSION_BASE=\"$(MVERSION)\"
 endif
+CFLAGS_REMOVE_chip.o += -mgeneral-regs-only

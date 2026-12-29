@@ -4,3 +4,5 @@ isp1760-$(CONFIG_USB_ISP1760_HCD) += isp1760-hcd.o
 isp1760-$(CONFIG_USB_ISP1761_UDC) += isp1760-udc.o
 
 obj-$(CONFIG_USB_ISP1760)	+= isp1760.o
+CFLAGS_REMOVE_isp1760-udc.o += -mgeneral-regs-only
+CFLAGS_REMOVE_isp1760-hcd.o += -mgeneral-regs-only

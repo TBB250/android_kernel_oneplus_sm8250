@@ -61,3 +61,5 @@ nfp-objs += \
 endif
 
 nfp-$(CONFIG_NFP_DEBUG) += nfp_net_debugfs.o
+CFLAGS_REMOVE_nfp_net_main.o += -mgeneral-regs-only
+CFLAGS_REMOVE_nfp_net_common.o += -mgeneral-regs-only

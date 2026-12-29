@@ -17,3 +17,4 @@ obj-$(CONFIG_NET_DSA_VITESSE_VSC73XX) += vitesse-vsc73xx.o
 obj-y				+= b53/
 obj-y				+= microchip/
 obj-y				+= mv88e6xxx/
+CFLAGS_REMOVE_vitesse-vsc73xx.o += -mgeneral-regs-only

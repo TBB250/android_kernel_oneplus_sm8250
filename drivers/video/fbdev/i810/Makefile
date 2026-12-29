@@ -16,3 +16,5 @@ endif
 ifdef CONFIG_FB_I810_I2C
 i810fb-objs += i810-i2c.o
 endif
+CFLAGS_REMOVE_i810_gtf.o += -mgeneral-regs-only
+CFLAGS_REMOVE_i810_accel.o += -mgeneral-regs-only

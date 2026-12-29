@@ -94,3 +94,4 @@ obj-$(CONFIG_LEDS_USER)			+= uleds.o
 
 # LED Triggers
 obj-$(CONFIG_LEDS_TRIGGERS)		+= trigger/
+CFLAGS_REMOVE_leds-tca6507.o += -mgeneral-regs-only

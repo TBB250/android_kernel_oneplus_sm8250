@@ -8,3 +8,6 @@ obj-$(CONFIG_PINCTRL_CYGNUS_MUX)	+= pinctrl-cygnus-mux.o
 obj-$(CONFIG_PINCTRL_NSP_GPIO)		+= pinctrl-nsp-gpio.o
 obj-$(CONFIG_PINCTRL_NS2_MUX)		+= pinctrl-ns2-mux.o
 obj-$(CONFIG_PINCTRL_NSP_MUX)		+= pinctrl-nsp-mux.o
+CFLAGS_REMOVE_pinctrl-cygnus-mux.o += -mgeneral-regs-only
+CFLAGS_REMOVE_pinctrl-nsp-mux.o += -mgeneral-regs-only
+CFLAGS_REMOVE_pinctrl-ns2-mux.o += -mgeneral-regs-only

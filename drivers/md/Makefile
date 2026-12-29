@@ -91,3 +91,6 @@ endif
 ifeq ($(CONFIG_DM_ANDROID_VERITY),y)
 dm-verity-objs			+= dm-android-verity.o
 endif
+CFLAGS_REMOVE_dm-cache-metadata.o += -mgeneral-regs-only
+CFLAGS_REMOVE_md.o += -mgeneral-regs-only
+CFLAGS_REMOVE_dm-cache-target.o += -mgeneral-regs-only

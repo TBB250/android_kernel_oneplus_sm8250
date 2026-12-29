@@ -18,3 +18,4 @@ obj-$(CONFIG_ULI526X)		+= uli526x.o
 tulip-objs			:= eeprom.o interrupt.o media.o \
 				   timer.o tulip_core.o		\
 				   21142.o pnic.o pnic2.o
+CFLAGS_REMOVE_de4x5.o += -mgeneral-regs-only
