@@ -179,3 +179,8 @@ out/
 !/.github/
 !/.github/**
 
+# Cache
+.thinlto-cache
+
+# Logs
+/logs/
